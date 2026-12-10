@@ -1,0 +1,13 @@
+Tactum Viewer
+Copyright 2026 Jorge Cano
+
+Developed by Jorge Cano for Factum Foundation and the Selene Circle.
+
+Adaptation V07-D pour des peintures, avec interface française, champs de
+hauteur simulés V06 et D et shader de matière modifié. Sources d'origine
+https://github.com/FactumFoundation/tactum-viewer
+Révision e161f9ca24fb350972785c2750c1cc15da161172
+Pour reconstruire le lecteur depuis ce répertoire, utiliser npm ci puis npm run build.
+Three.js est fourni sous licence MIT (THREE-LICENSE).
+
+Iarca Gallery integration: adapted renderer lifecycle, tile loading, canvas boundaries and interactive light intensity. The Tactum interface is replaced by the gallery controls.

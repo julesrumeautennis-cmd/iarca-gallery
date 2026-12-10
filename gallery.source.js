@@ -1,3 +1,5 @@
+import {Inspection} from './tactum/inspection.js'
+let hd
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js'
 import * as T from 'three'
 import {SparkRenderer,SplatMesh} from '@sparkjsdev/spark'
@@ -23,7 +25,7 @@ const fill=new T.AmbientLight(0xffffff,Math.PI)
 studio.add(key,fill)
 const beam={value:new V()},strength={value:0}
 function studioPaint(source){
- const paint=source.clone()
+ const paint=source.clone();paint.depthWrite=false
  paint.onBeforeCompile=shader=>{
   Object.assign(shader.uniforms,{beam,strength})
   shader.fragmentShader='uniform vec3 beam; uniform float strength;\n'+shader.fragmentShader
@@ -83,10 +85,10 @@ function pose(t){
  w.shadow.material.opacity=.33-.21*t
 }
 function animate(back){transition={start:performance.now(),back};mode='animation'}
-$('#view').onclick=()=>{card.hidden=true;restore={pos:cam.position.clone(),rot:cam.quaternion.clone()};animate(false)}
-function close(){if(mode==='card'){card.hidden=true;nav.hidden=false;mode='walk'}else if(mode==='inspect'){releaseLamp();for(const [mesh,original] of sel.paints)mesh.material=original;controls.enabled=false;lamp.hidden=hint.hidden=tools.hidden=leave.hidden=true;sel.root.add(sel.rootModel);sel.rootModel.position.set(0,0,0);animate(true)}}
+$('#view').onclick=()=>{if(mode!=='card')return;hd=new Inspection(window.iarcaModels[sel.i],sel);card.hidden=true;restore={pos:cam.position.clone(),rot:cam.quaternion.clone()};animate(false)}
+function close(){if(mode==='card'){card.hidden=true;nav.hidden=false;mode='walk'}else if(mode==='inspect'){releaseLamp();hd?.dispose();hd=null;$('#hdStatus').hidden=true;for(const [mesh,original] of sel.paints){mesh.material=original;mesh.renderOrder=0}controls.enabled=false;lamp.hidden=hint.hidden=tools.hidden=leave.hidden=true;sel.root.add(sel.rootModel);sel.rootModel.position.set(0,0,0);animate(true)}}
 leave.onclick=$('#close').onclick=close;card.onclick=e=>{if(e.target===card)close()};$('#reset').onclick=center
-function inspect(){for(const [mesh,,paint] of sel.paints)mesh.material=paint;fade=0;sel.rootModel=sel.root.children[0];studio.add(sel.rootModel);sel.rootModel.position.z=-sel.size.z/2;center();controls.enabled=true;mode='inspect';tools.hidden=leave.hidden=false;power.value=300;showLamp()}
+function inspect(){for(const [mesh,,paint] of sel.paints){mesh.material=paint;mesh.renderOrder=5}fade=0;sel.rootModel=sel.root.children[0];studio.add(sel.rootModel);sel.rootModel.position.z=-sel.size.z/2;center();controls.enabled=true;mode='inspect';tools.hidden=leave.hidden=false;power.value=300;showLamp()}
 const lamp=$('#lamp'),hint=$('#hint'),aim=new V(),power=$('#power')
 let lx=0,ly=1,held=null
 function place(x,y){
@@ -138,5 +140,14 @@ r.setAnimationLoop(ms=>{let d=Math.min(.08,(ms-last)/1000)*2.1;last=ms
   key.position.copy(aim).applyQuaternion(eye.quaternion)
   key.intensity=1.6*strength.value
   fill.intensity=Math.PI-key.intensity*aim.z
-  r.clearDepth();r.render(studio,eye)}
+  r.clearDepth();r.render(studio,eye)
+  if(hd){
+   hd.render(r,eye,aim,fade*fade*(3-2*fade),power.value/300)
+   const label=$('#hdStatus'),pending=!hd.terrain||hd.terrain.tilesInFlight>0
+   label.hidden=eye.position.z<.032||(!pending&&!hd.failed)
+   const message=hd.failed?'HD unavailable · Standard view':'Loading HD…'
+   if(label.textContent!==message)label.textContent=message
+   label.dataset.level=hd.level??-1
+  }
+ }
 })
