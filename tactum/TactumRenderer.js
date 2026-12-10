@@ -35,6 +35,7 @@ export class TactumRenderer {
     this._meshWireframe = false;
     const az = THREE.MathUtils.degToRad(-135);
     const el = THREE.MathUtils.degToRad(45);
+    this.lamp = new THREE.Vector4(0,0,0,0);
     this._lightDir = new THREE.Vector3(
       Math.cos(az) * Math.cos(el),
       Math.sin(el),
@@ -198,6 +199,7 @@ export class TactumRenderer {
       fragmentShader: fragSrc,
       uniforms: {
         canvasBounds: { value: new THREE.Vector4(this._dataMinX,this._dataMinZ,this._dataMaxX,this._dataMaxZ) },
+        lamp: { value: this.lamp },
         lightStrength: { value: 1 },
         heightMap: { value: this._blackTex },
         albedoMap: { value: this._greyTex },

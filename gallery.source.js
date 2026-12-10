@@ -90,6 +90,7 @@ function close(){if(mode==='card'){card.hidden=true;nav.hidden=false;mode='walk'
 leave.onclick=$('#close').onclick=close;card.onclick=e=>{if(e.target===card)close()};$('#reset').onclick=center
 function inspect(){for(const [mesh,,paint] of sel.paints){mesh.material=paint;mesh.renderOrder=5}fade=0;sel.rootModel=sel.root.children[0];studio.add(sel.rootModel);sel.rootModel.position.z=-sel.size.z/2;center();controls.enabled=true;mode='inspect';tools.hidden=leave.hidden=false;power.value=300;showLamp()}
 const lamp=$('#lamp'),hint=$('#hint'),aim=new V(),power=$('#power')
+const lampUV=new T.Vector2()
 let lx=0,ly=1,held=null
 function place(x,y){
  const cx=innerWidth/2,cy=innerHeight/2,rx=Math.max(1,Math.min(cx-28,innerHeight*.52)),ry=Math.max(1,cy-54)
@@ -99,6 +100,7 @@ function place(x,y){
  const rect=tools.getBoundingClientRect()
  if(px>rect.left-24&&px<rect.right+24)py=Math.min(py,rect.top-26)
  ly=(cy-py)/ry
+ lampUV.set(px/innerWidth,1-py/innerHeight)
  lamp.style.left=px+'px';lamp.style.top=py+'px'
  lamp.style.setProperty('--angle',Math.atan2(lx,ly)+'rad')
  aim.set(lx,ly,Math.max(.218,1.25-.768*Math.hypot(lx,ly))).normalize()
@@ -142,7 +144,7 @@ r.setAnimationLoop(ms=>{let d=Math.min(.08,(ms-last)/1000)*2.1;last=ms
   fill.intensity=Math.PI-key.intensity*aim.z
   r.clearDepth();r.render(studio,eye)
   if(hd){
-   hd.render(r,eye,aim,fade*fade*(3-2*fade),power.value/300)
+   hd.render(r,eye,aim,fade*fade*(3-2*fade),power.value/300,lampUV)
    const label=$('#hdStatus'),pending=!hd.terrain||hd.terrain.tilesInFlight>0
    label.hidden=eye.position.z<.032||(!pending&&!hd.failed)
    const message=hd.failed?'HD unavailable · Standard view':'Loading HD…'

@@ -35,7 +35,7 @@ export class Inspection {
     this.maxLevel=meta.maxLevel
     this.terrain.setLightDir(rest)
   }
-  render(renderer,eye,aim,fade,power){
+  render(renderer,eye,aim,fade,power,lampUV){
     const t=this.terrain
     if(!t||eye.position.z<.032)return
     const c=this.camera
@@ -50,6 +50,9 @@ export class Inspection {
     if(t._lightDir.distanceToSquared(light)>1e-9)t.setLightDir(light)
     this.tree.update(c,renderer.domElement.height,128,400,.5)
     t.update(this.tree.leaves,false)
+    const {width,height}=renderer.domElement
+    const scale=1/Math.min(width,height)
+    t.lamp.set(lampUV.x*width*scale,lampUV.y*height*scale,scale,fade)
     let level=-1,missing=false
     for(const e of t.pool.values()){
       // Red Guardian self-shadows in diagonal bands at the default light angle.

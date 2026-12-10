@@ -5,6 +5,7 @@
 // Iarca Gallery: clip padded tiles and allow temporary relighting.
 uniform vec4 canvasBounds;
 uniform float lightStrength;
+uniform vec4 lamp;
 uniform sampler2D albedoMap;
 uniform sampler2D heightMap;
 uniform bool albedoEnabled;
@@ -154,5 +155,19 @@ void main() {
   vec3 color=albedo*(fill+gain*NdotL*shadowFactor);
   if (albedoEnabled && dot(albedo,albedo)>.0001) color+=vec3(.205*pow(1.-rough,1.45)*sheen*shadowFactor);
 
-  gl_FragColor = vec4(mix(albedo,color,lightStrength), opacity);
+  // Same local highlight as the Tactum V7D viewer, in drawing-buffer coordinates.
+  if (lamp.w > 0. && albedoEnabled && dot(albedo,albedo) > .0001) {
+    vec2 delta = gl_FragCoord.xy * lamp.z - lamp.xy;
+    float spot = exp(-dot(delta,delta)*6.) * lamp.w;
+    float gloss = pow(1.-rough,1.35);
+    float reflection = pow(max(dot(N,normalize(L+V)),0.),mix(68.,9.,rough));
+    color += spot * (albedo*.065 + vec3(1.,.965,.89)*gloss*(.15+.58*reflection));
+  }
+  vec3 result = mix(albedo,color,lightStrength);
+  float peak = max(result.r,max(result.g,result.b));
+  if (lamp.w > 0. && peak > .93) {
+    float rolloff = (.93+.07*(1.-exp((.93-peak)/.07)))/peak;
+    result *= mix(1.,rolloff,lamp.w);
+  }
+  gl_FragColor = vec4(result, opacity);
 }
