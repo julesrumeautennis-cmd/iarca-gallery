@@ -7,6 +7,7 @@ const rest=new T.Vector3(-Math.cos(elevation)/Math.SQRT2,Math.sin(elevation),-Ma
 export class Inspection {
   constructor(model,work){
     this.work=work
+    this.fadeRestShadows=model.name==='Red-Guardian'
     this.scene=new T.Scene()
     this.camera=new T.PerspectiveCamera()
     this.url='works/'+model.name+'/hd/'
@@ -51,6 +52,9 @@ export class Inspection {
     t.update(this.tree.leaves,false)
     let level=-1,missing=false
     for(const e of t.pool.values()){
+      // Red Guardian self-shadows in diagonal bands at the default light angle.
+      // Fade just the projected shadows with the lamp, including on newly loaded tiles.
+      if(this.fadeRestShadows)e.mat.uniforms.shadowIntensity.value=fade
       e.mat.uniforms.lightStrength.value=1+fade*(power-1)
       if(e.mesh.visible)level=Math.max(level,e.node.level)
       if(e.failed)missing=true
