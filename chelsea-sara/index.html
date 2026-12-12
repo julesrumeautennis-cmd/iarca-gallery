@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Iarca Gallery — Collection</title>
+<style>
+:root{color-scheme:light;--paper:#f9f8f4;--ink:#24251f;--line:#d4d3c9;--serif:Georgia,'Times New Roman',serif}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.48 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}button,select,input,summary{font:inherit}button,select,summary{cursor:pointer}button{color:inherit;border:0;background:none}button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #668586;outline-offset:3px}button:disabled{opacity:.5}
+#catalogue{max-width:1660px;margin:auto;padding:0 clamp(18px,4vw,76px) 70px}
+.masthead{height:83px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:24px}.wordmark{font:400 clamp(27px,3vw,40px)/1 var(--serif);letter-spacing:-.065em}.masthead a{font-size:13px;color:inherit;text-underline-offset:5px}
+#enter-gallery{width:100%;position:relative;display:block;text-align:left;overflow:hidden;isolation:isolate;color:white;min-height:280px;height:clamp(300px,49svh,520px);background:#444640;padding:clamp(20px,3.5vw,56px)}
+#enter-gallery img{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 53%;transition:transform 600ms}
+#enter-gallery::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#141610c4,transparent 66%)}#enter-gallery:hover img{transform:scale(1.018)}
+.hero-bottom{position:absolute;inset:auto clamp(20px,3.5vw,56px) clamp(20px,3vw,44px);display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.hero-name{font:400 clamp(33px,5vw,75px)/1.04 var(--serif);letter-spacing:-.05em;display:block}.hero-cta{display:inline-flex;align-items:center;gap:15px;border:1px solid #ffffffbd;border-radius:30px;padding:11px 18px;white-space:nowrap;background:#24251f44;font-size:14px}
+.list-header{display:flex;justify-content:space-between;align-items:baseline;margin:clamp(34px,4.5vw,72px) 0 24px;border-bottom:1px solid var(--line);padding-bottom:15px}.list-header h1{font:400 clamp(30px,3.5vw,49px)/1 var(--serif);letter-spacing:-.045em;margin:0}.list-header span,.work-room{color:#626458;font-size:13px}
+#work-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px clamp(14px,2.4vw,38px)}.work-tile{padding:0;text-align:left;min-width:0}.tile-image{display:grid;place-items:center;aspect-ratio:1.3;background:#eeede7;overflow:hidden;padding:8%}.tile-image img{max-width:100%;height:100%;width:100%;object-fit:contain;min-height:0;transition:transform .3s}.work-tile:hover img{transform:scale(1.035)}.work-title{font:400 clamp(19px,1.7vw,28px)/1.16 var(--serif);letter-spacing:-.025em;display:block;margin:12px 0 2px}
+#gallery{position:fixed;inset:0;background:#efefeb}body.catalogue-mode #gallery{visibility:hidden;pointer-events:none}body:not(.catalogue-mode){overflow:hidden}
+#stage,#wrap,#scene,#ref{position:absolute;inset:0;width:100%;height:100%}#scene{display:block;touch-action:none;cursor:grab}#scene:active{cursor:grabbing}#scene:focus{outline:0}#ref{object-fit:contain;pointer-events:none}#stage.portrait #wrap{width:min(100vw,75dvh);margin:auto}
+#range{position:absolute;inset:0;opacity:0;width:100%;height:100%;touch-action:none;cursor:ew-resize}#handle{position:absolute;height:100%;width:2px;background:white;pointer-events:none}#handle b{position:absolute;top:50%;transform:translateX(-50%);border-radius:20px;background:white;padding:5px 10px}#handle span{display:none}
+.visit-top{position:absolute;top:max(15px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}.visit-top>*{pointer-events:auto}
+.visit-button,.visit-menu summary,#inspection,#handlamp,.walk,#full{background:#252722ee;color:white;border-radius:30px;box-shadow:0 2px 12px #25272218}.visit-button,.visit-menu summary{padding:9px 16px;font-size:14px}.visit-menu{position:relative}.visit-menu summary{list-style:none}.visit-menu summary::-webkit-details-marker{display:none}.menu-panel{position:absolute;right:0;top:calc(100% + 6px);max-height:70dvh;overflow:auto;background:var(--paper);padding:14px;width:min(295px,85vw);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #29292122}.menu-panel select,.menu-panel button{border:1px solid var(--line);border-radius:5px;padding:7px 10px;margin:2px 0}.menu-panel button[aria-pressed=true]{background:var(--ink);color:white}#places,.room-tools{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}#work-selector{width:100%}
+#loading:not(:empty){position:absolute;left:50%;top:16px;transform:translateX(-50%);padding:7px 12px;background:#fffffff0;border-radius:22px;font-size:13px}
+#full{position:absolute;right:16px;bottom:16px;padding:8px 14px;font-size:18px}.walk{display:none}.walk button{min-width:38px;height:39px;touch-action:none;color:inherit}
+#inspection{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:1px;padding:5px;width:max-content;max-width:calc(100% - 18px);flex-wrap:wrap}#inspection button{border-radius:20px;padding:8px 11px;font-size:13px}#inspection button:hover,#inspection button[aria-pressed=true]{background:#ffffff2b}#inspection label{font-size:13px;margin:0 8px;display:flex;align-items:center;gap:5px}#power{accent-color:#dfd5b9;width:56px}#handlamp{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:move;padding:9px 15px;background:#fff5dc;color:#453c2d}
+#stage:has(#inspection:not([hidden])) .visit-top,#stage:has(#inspection:not([hidden])) .walk,#stage:has(#inspection:not([hidden])) #full{display:none}
+#sara-credit{position:absolute;left:12px;bottom:48px;background:#ffffffdc;font-size:11px;padding:6px;max-width:90%}#sara-credit a{color:inherit}
+#work-dialog{border:0;padding:0;color:var(--ink);background:var(--paper);width:min(950px,94vw);max-height:90dvh;overflow:auto;border-radius:8px;box-shadow:0 24px 80px #0003}#work-dialog::backdrop{background:#161814a8;backdrop-filter:blur(6px)}.card-body{display:grid;grid-template-columns:1.12fr 1fr;min-height:min(530px,77dvh)}.photo-pane{position:relative;--gutter:clamp(18px,3vw,45px);min-width:0;background:#eae9e1;display:grid;place-items:center;padding:clamp(18px,3vw,45px)}#card-photo{position:absolute;inset:var(--gutter);width:calc(100% - 2 * var(--gutter));height:calc(100% - 2 * var(--gutter));object-fit:contain}.card-text{align-self:center;padding:48px clamp(24px,3vw,54px)}.card-text h2{font:400 clamp(31px,3.7vw,52px)/1.04 var(--serif);letter-spacing:-.045em;margin:8px 0 20px}.card-text p{margin:0 0 16px}#card-room{color:#646558;font-size:13px}.card-sizes{margin:15px 0 22px;font-size:14px}.card-sizes div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:5px 0}.card-sizes dd{margin:0}.card-sizes dt{color:#65665b}#card-scale{font-size:13px;color:#696455}.primary{padding:11px 23px;background:var(--ink);color:white;border-radius:24px}.card-close{position:absolute;right:12px;top:12px;width:36px;height:36px;background:#ffffffe8;border-radius:50%;line-height:1;font-size:23px}.card-details{margin:14px 0 0}.card-details summary{font-size:13px;display:inline-block;list-style:none;text-underline-offset:3px}.card-details summary:hover{text-decoration:underline}.card-details summary::-webkit-details-marker{display:none}.card-details ul{padding-left:19px;font-size:14px}#work-dialog .card-details p{font-size:14px;margin:8px 0}
+@media(max-width:760px){#work-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.masthead{height:62px;margin-bottom:15px}#enter-gallery{height:35svh;min-height:235px}.hero-bottom{display:grid;justify-items:start;gap:13px}.hero-cta{padding:7px 13px;font-size:13px}.card-body{display:block}.photo-pane{height:30dvh}.card-text{padding:23px}.card-text h2{margin:5px 0 12px}.work-title{font-size:19px}.work-room{font-size:12px}#full{display:none}#inspection button{padding:8px}#inspection label{margin:0 3px}.walk{display:flex;position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:4px}#loading:not(:empty){top:65px}.visit-top{left:10px;right:10px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#collection-preview{position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;padding:0;border:0;margin:0;background:#f1eee8;overflow:hidden}#collection-preview canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#collection-preview .preview-back,#collection-preview [data-handlamp]{position:absolute;border-radius:50%;background:#fff;color:#24251f;width:44px;height:44px;font-size:21px}#collection-preview .preview-back{left:16px;top:16px}#collection-preview [data-handlamp]{transform:translate(-50%,-50%);touch-action:none;cursor:move}#collection-preview [data-inspection]{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#272720ed;color:white;border-radius:22px;display:flex;align-items:center;gap:3px;padding:5px 8px;max-width:96%;width:max-content;flex-wrap:wrap;justify-content:center}#collection-preview [data-inspection] button{padding:7px;color:white}#collection-preview [data-power]{width:48px;vertical-align:middle}#collection-preview .preview-status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}</style></head>
+<body class="catalogue-mode">
+<main id="catalogue"><header class="masthead"><span class="wordmark">Iarca Gallery</span><a href="#work-grid">Collection ↓</a></header>
+<button id="enter-gallery"><img id="gallery-hero" alt="" fetchpriority="high"><span class="hero-bottom"><span class="hero-name">Chelsea &amp; Sara Hildén</span><span class="hero-cta">Enter the 3D gallery <span aria-hidden="true">↗</span></span></span></button>
+<section aria-labelledby="list-title"><div class="list-header"><h1 id="list-title">Collection</h1><span id="work-count"></span></div><div id="work-grid"></div></section></main>
+<section id="gallery" aria-label="Gallery rooms" inert>
+<div id="stage"><div id="wrap"><canvas id="scene" aria-label="3D gallery tour" tabindex="0"></canvas><img id="ref" hidden alt="Original architectural reference" src="reference.png" data-sara="sara-reference.jpg"><div id="handle" hidden><span>Reference</span><b>↔</b><span>3D view</span></div><input id="range" type="range" min="0" max="100" value="50" hidden aria-label="Compare images"><button hidden id="handlamp" data-handlamp aria-label="Move the raking light" title="Hold and drag the light to reveal the surface relief">☼ Light</button></div>
+<div class="visit-top"><button class="visit-button" id="browse-works">← Collection</button><details class="visit-menu" id="visit-menu"><summary>Tour ☰</summary><div class="menu-panel"><div id="places"></div><select id="work-selector" aria-label="Choose an artwork"><option value="">Choose an artwork…</option></select><div class="room-tools"><button id="lamp" aria-pressed="true">Spotlight on</button><button id="reset">Reset view</button><button id="compare" aria-pressed="false">Compare with reference</button></div><span id="label"></span><span id="work-caption" hidden></span></div></details></div>
+<div id="inspection" data-inspection role="group" aria-label="Inspect the artwork" hidden><button data-pose="0">Front</button><button data-pose="45">Oblique</button><button data-pose="76">Profile</button><button data-zoom=".77" aria-label="Zoom out">−</button><button data-zoom="1.3" aria-label="Zoom in">+</button><label>Light <input id="power" data-power type="range" min="0" max="100" value="60" aria-label="Light intensity"></label><button id="leave">Back</button></div><div class="walk"><button aria-label="Move left" data-move="ArrowLeft">←</button><button aria-label="Move forward" data-move="ArrowUp">↑</button><button aria-label="Move back" data-move="ArrowDown">↓</button><button aria-label="Move right" data-move="ArrowRight">→</button></div><button id="full" title="Full screen" aria-label="Full screen">⛶</button><span id="loading" role="status"></span>
+<p id="sara-credit" hidden>Tampere competition rendering, 2020 · Architecture Office, William Guthrie and Francesco Paini.</p></div></section>
+<dialog id="work-dialog" aria-labelledby="card-title"><article class="card-body"><div class="photo-pane"><img id="card-photo" alt=""></div><div class="card-text"><span id="card-room"></span><h2 id="card-title"></h2><p id="card-description"></p><dl class="card-sizes"><div><dt>Canvas</dt><dd id="card-canvas"></dd></div><div><dt>Framed</dt><dd id="card-frame"></dd></div></dl><p id="card-scale" hidden>Estimated dimensions</p><button id="card-view" class="primary" lang="en" autofocus>View in 3D</button><details class="card-details" id="card-details"><summary><span aria-hidden="true">⚙</span> Relief details</summary><div id="card-report"></div></details></div><button class="card-close" id="card-close" aria-label="Close artwork details">×</button></article></dialog>
+<dialog id="collection-preview" aria-label="Artwork preview"><canvas tabindex="0" aria-label="Interactive Tactum artwork"></canvas><button class="preview-back" aria-label="Back to artwork details" title="Back to artwork details">←</button><span class="preview-status" role="status"></span><button data-handlamp hidden title="Hold and drag to light the relief" aria-label="Move the light">☼</button><div data-inspection hidden><button data-pose="0">Front</button><button data-pose="45">Oblique</button><button data-pose="76">Profile</button><button data-zoom=".77" aria-label="Zoom out">−</button><button data-zoom="1.3" aria-label="Zoom in">+</button><label>Light <input data-power type="range" min="0" max="100" value="60"></label></div></dialog>
+<script type="application/json" id="catalogue-data">[
+  {
+    "id": "Night-In-Haven",
+    "title": "Night In Haven",
+    "canvas": [
+      1.7018,
+      2.54
+    ],
+    "frame": [
+      1.7618,
+      2.6
+    ],
+    "room": 1,
+    "wall": "Back wall",
+    "provisional": false,
+    "photo": "catalogue/Night-In-Haven/photo.webp",
+    "thumbnail": "catalogue/Night-In-Haven/miniature.webp",
+    "description": "Beneath the dark flower, white paint gathers into folds. Small touches of vermilion punctuate the surface.",
+    "details": [
+      "10 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/Night-In-Haven/relief.html",
+    "hd": "tactum/Night-In-Haven/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Beyond-Of-Invisible",
+    "title": "Beyond Of Invisible",
+    "canvas": [
+      1.4732,
+      2.1844
+    ],
+    "frame": [
+      1.5332,
+      2.2444
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · garden wall",
+    "provisional": false,
+    "photo": "catalogue/Beyond-Of-Invisible/photo.webp",
+    "thumbnail": "catalogue/Beyond-Of-Invisible/miniature.webp",
+    "description": "A white stroke folds back on itself beside pink ridges and curls of ochre.",
+    "details": [
+      "12 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "works/Beyond-Of-Invisible/Relief-Map.html",
+    "hd": "works/Beyond-Of-Invisible/hd/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Country-Boy",
+    "title": "Country Boy",
+    "canvas": [
+      1.6256,
+      2.1844
+    ],
+    "frame": [
+      1.6856,
+      2.2444
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · garden wall",
+    "provisional": false,
+    "photo": "catalogue/Country-Boy/photo.webp",
+    "thumbnail": "catalogue/Country-Boy/miniature.webp",
+    "description": "Blue and coral accents stand out against the grey and pink passages of the portrait.",
+    "details": [
+      "12 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "works/Country-Boy/Relief-Map.html",
+    "hd": "works/Country-Boy/hd/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Fisher-Man",
+    "title": "Fisher Man",
+    "canvas": [
+      1.6764,
+      1.6764
+    ],
+    "frame": [
+      1.7364,
+      1.7364
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · back wall",
+    "provisional": false,
+    "photo": "catalogue/Fisher-Man/photo.webp",
+    "thumbnail": "catalogue/Fisher-Man/miniature.webp",
+    "description": "Around the hat and the red triangle, thick deposits of white give the painted surface depth.",
+    "details": [
+      "14 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "works/Fisher-Man/Relief-Map.html",
+    "hd": "works/Fisher-Man/hd/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Young-Romanian-Peasant",
+    "title": "Young Romanian Peasant",
+    "canvas": [
+      1.6256,
+      2.1844
+    ],
+    "frame": [
+      1.6856,
+      2.2444
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · stone wall",
+    "provisional": false,
+    "photo": "catalogue/Young-Romanian-Peasant/photo.webp",
+    "thumbnail": "catalogue/Young-Romanian-Peasant/miniature.webp",
+    "description": "Several small drops of yellow paint pick out the chair.",
+    "details": [
+      "12 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "works/Young-Romanian-Peasant/Relief-Map.html",
+    "hd": "works/Young-Romanian-Peasant/hd/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Pot-Study-Lines",
+    "title": "Reference Painting 1",
+    "canvas": [
+      1.016,
+      1.27
+    ],
+    "frame": [
+      1.076,
+      1.33
+    ],
+    "room": 1,
+    "wall": "Right alcove",
+    "provisional": true,
+    "photo": "catalogue/Pot-Study-Lines/photo.webp",
+    "thumbnail": "catalogue/Pot-Study-Lines/miniature.webp",
+    "description": "Petals overlap in a bouquet held by a green vase. Fine cords of paint trace the outlines of the flowers.",
+    "details": [
+      "48 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version B.",
+      "15 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/Pot-Study-Lines/relief.html",
+    "hd": "tactum/Pot-Study-Lines/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Red-Guardian",
+    "title": "Red Guardian",
+    "canvas": [
+      1.6764,
+      2.1844
+    ],
+    "frame": [
+      1.7364,
+      2.2444
+    ],
+    "room": 1,
+    "wall": "Right wall",
+    "provisional": false,
+    "photo": "catalogue/Red-Guardian/photo.webp",
+    "thumbnail": "catalogue/Red-Guardian/miniature.webp",
+    "description": "A stroke of white crosses the colour beneath it. A yellow-green ridge rises above a fold in the paint.",
+    "details": [
+      "9 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "works/Red-Guardian/Relief-Map.html",
+    "hd": "works/Red-Guardian/hd/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Bright-Star-In-Universe",
+    "title": "Bright Star In Universe",
+    "canvas": [
+      0.9144,
+      1.2192
+    ],
+    "frame": [
+      0.9744,
+      1.2792
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · stone wall",
+    "provisional": false,
+    "photo": "catalogue/Bright-Star-In-Universe/photo.webp",
+    "thumbnail": "catalogue/Bright-Star-In-Universe/miniature.webp",
+    "description": "Layers of cream, pink and ivory overlap. Light from the side picks out their edges.",
+    "details": [
+      "13 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "works/Bright-Star-In-Universe/Relief-Map.html",
+    "hd": "works/Bright-Star-In-Universe/hd/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7041",
+    "title": "DSC-7041",
+    "canvas": [
+      1.012825,
+      1.27
+    ],
+    "frame": [
+      1.0728250000000001,
+      1.33
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · stone wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7041/photo.webp",
+    "thumbnail": "catalogue/DSC-7041/miniature.webp",
+    "description": "A diagonal stroke cuts across the figure. Near the head, ivory lines bend into hairpins.",
+    "details": [
+      "11 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "6 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7041/relief.html",
+    "hd": "tactum/DSC-7041/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Debate",
+    "title": "Debate",
+    "canvas": [
+      1.27,
+      1.524
+    ],
+    "frame": [
+      1.33,
+      1.584
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · garden wall",
+    "provisional": false,
+    "photo": "catalogue/Debate/photo.webp",
+    "thumbnail": "catalogue/Debate/miniature.webp",
+    "description": "Three red figures stand together. Fine lines cross and recross near the tops of their faces.",
+    "details": [
+      "43 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "8 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/Debate/relief.html",
+    "hd": "tactum/Debate/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7042",
+    "title": "DSC-7042",
+    "canvas": [
+      1.27,
+      0.9710208333333332
+    ],
+    "frame": [
+      1.33,
+      1.0310208333333333
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · garden wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7042/photo.webp",
+    "thumbnail": "catalogue/DSC-7042/miniature.webp",
+    "description": "Green and blue-green loops stand out around the figure carrying a red flag.",
+    "details": [
+      "10 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "6 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7042/relief.html",
+    "hd": "tactum/DSC-7042/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7043",
+    "title": "DSC-7043",
+    "canvas": [
+      0.9816041666666666,
+      1.27
+    ],
+    "frame": [
+      1.0416041666666667,
+      1.33
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · stone wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7043/photo.webp",
+    "thumbnail": "catalogue/DSC-7043/miniature.webp",
+    "description": "Broad fields of ultramarine and red are crossed by strokes of ivory and brown.",
+    "details": [
+      "15 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "8 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7043/relief.html",
+    "hd": "tactum/DSC-7043/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7046",
+    "title": "DSC-7046",
+    "canvas": [
+      0.9715500000000001,
+      1.27
+    ],
+    "frame": [
+      1.0315500000000002,
+      1.33
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · passage wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7046/photo.webp",
+    "thumbnail": "catalogue/DSC-7046/miniature.webp",
+    "description": "Faces emerge against a dark ground. A long vertical line ends in a drop of paint.",
+    "details": [
+      "13 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "7 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7046/relief.html",
+    "hd": "tactum/DSC-7046/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7047",
+    "title": "DSC-7047",
+    "canvas": [
+      1.27,
+      1.03505
+    ],
+    "frame": [
+      1.33,
+      1.09505
+    ],
+    "room": 1,
+    "wall": "Left wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7047/photo.webp",
+    "thumbnail": "catalogue/DSC-7047/miniature.webp",
+    "description": "Thick black outlines connect the oval shapes. Blue and ochre accents pick out their folds.",
+    "details": [
+      "15 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "8 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7047/relief.html",
+    "hd": "tactum/DSC-7047/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7050",
+    "title": "DSC-7050",
+    "canvas": [
+      1.0720916666666667,
+      1.27
+    ],
+    "frame": [
+      1.1320916666666667,
+      1.33
+    ],
+    "room": 1,
+    "wall": "Left wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7050/photo.webp",
+    "thumbnail": "catalogue/DSC-7050/miniature.webp",
+    "description": "Green, pink and ochre lines cross amid short strokes of many colours.",
+    "details": [
+      "13 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "6 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7050/relief.html",
+    "hd": "tactum/DSC-7050/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7052",
+    "title": "DSC-7052",
+    "canvas": [
+      1.0773833333333334,
+      1.27
+    ],
+    "frame": [
+      1.1373833333333334,
+      1.33
+    ],
+    "room": 1,
+    "wall": "Door wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7052/photo.webp",
+    "thumbnail": "catalogue/DSC-7052/miniature.webp",
+    "description": "Grey loops and raised yellow strokes cross fields of pink and violet.",
+    "details": [
+      "10 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "6 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7052/relief.html",
+    "hd": "tactum/DSC-7052/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7165",
+    "title": "Time Of The Year",
+    "canvas": [
+      1.27,
+      1.524
+    ],
+    "frame": [
+      1.33,
+      1.584
+    ],
+    "room": 1,
+    "wall": "Left wall",
+    "provisional": false,
+    "photo": "catalogue/DSC-7165/photo.webp",
+    "thumbnail": "catalogue/DSC-7165/miniature.webp",
+    "description": "Coral and pale pink folds break up the red composition. An ivory stroke passes over the green.",
+    "details": [
+      "17 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "8 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7165/relief.html",
+    "hd": "tactum/DSC-7165/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7199",
+    "title": "Daily Life",
+    "canvas": [
+      1.27,
+      1.524
+    ],
+    "frame": [
+      1.33,
+      1.584
+    ],
+    "room": 1,
+    "wall": "Right wall",
+    "provisional": false,
+    "photo": "catalogue/DSC-7199/photo.webp",
+    "thumbnail": "catalogue/DSC-7199/miniature.webp",
+    "description": "On a pink ground, a yellow loop sits beside an oval. Pale lines cross a dark shape.",
+    "details": [
+      "9 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "6 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7199/relief.html",
+    "hd": "tactum/DSC-7199/",
+    "catalogueHalfTurn": true
+  }
+]
+</script><script src="accueil.js"></script></body></html>

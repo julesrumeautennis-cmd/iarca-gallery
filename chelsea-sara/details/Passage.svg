@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 720" role="img" aria-labelledby="title desc">
+<title id="title">Chelsea et Sara Hildén · plan des deux salles et détail du passage</title>
+<desc id="desc">La porte arrière devient une ouverture de 2,32 m de large et 2,95 m de haut dans un mur de 38 cm d’épaisseur. Le sol est continu. Le plan indique les trois verrières et la baie vers les arbres.</desc>
+<defs>
+  <pattern id="g" patternUnits="userSpaceOnUse" width="8" height="8" patternTransform="rotate(38)"><path d="M0 0V8" stroke="#a2a8a2" stroke-width="1"/></pattern>
+  <marker id="dot" viewBox="0 0 6 6" refX="3" refY="3" markerWidth="4" markerHeight="4"><circle cx="3" cy="3" r="2.5" fill="#6f827b"/></marker>
+  <style>text{font-family:'Helvetica Neue',Arial,sans-serif;fill:#202824}.title{font-size:32px;font-weight:540}.sub{font-size:15px;fill:#5c6862}.cap{font-size:12px;letter-spacing:.12em;fill:#4b5d54}.label{font-size:16px}.dimension{font-size:15px;fill:#3c6456}.fine{fill:none;stroke:#84938a;stroke-width:1}.dim{fill:none;stroke:#73857c;stroke-width:1;marker-start:url(#dot);marker-end:url(#dot)}.profile{fill:none;stroke:#293530;stroke-width:3.1;stroke-linecap:square}</style>
+</defs>
+<rect width="1180" height="720" fill="#fafaf7"/>
+<g transform="translate(54,42)">
+<text class="cap" y="0">IARCA GALLERY</text><text class="title" y="51">Le passage entre les salles</text>
+<text class="sub" y="79">Cotes de la scène en mètres. La baie et les verrières situent le parcours.</text>
+<path d="M0 104H1072" class="fine"/>
+<text class="cap" y="146">PLAN</text>
+<!-- Longitudinal coordinate runs horizontally; the rear door was offset toward +X. -->
+<g transform="translate(4 183)">
+<rect x="0" y="0" width="339" height="194" fill="#eeeee8"/>
+<rect x="345" y="6" width="615" height="182" fill="#f2f1e9"/>
+<g fill="#d9e7e4" stroke="#96b2a9" stroke-width="1" stroke-dasharray="4 4">
+<rect x="54" y="54" width="204" height="84"/><rect x="425" y="9" width="39" height="176"/>
+<rect x="656" y="9" width="39" height="176"/><rect x="887" y="9" width="39" height="176"/></g>
+<path class="profile" d="M339 13V0H0V194H339V49 M345 13V6H785 M916 6H960V188H345V49"/>
+<path class="profile" d="M339 13H345 M339 49H345"/>
+<path d="M785 6H916" stroke="#6f9d8e" stroke-width="4"/>
+<path d="M281 33H368Q395 33 414 62L448 110" fill="none" stroke="#648476" stroke-width="2" stroke-dasharray="5 5"/><path d="m442 107 6 4-1-8" fill="none" stroke="#648476" stroke-width="2"/>
+<text class="label" x="111" y="107">Chelsea</text><text class="label" x="521" y="107">Sara Hildén</text>
+<path class="fine" d="M850 4V-13H915"/><text class="sub" x="922" y="-9">Baie sur le parc</text>
+<g class="dim"><path d="M0 218H339"/><path d="M345 218H960"/></g>
+<text class="dimension" x="143" y="242">22,10</text><text class="dimension" x="633" y="242">40,00</text>
+</g>
+<path class="fine" d="M0 450H1072"/>
+<text class="cap" y="480">ÉLÉVATION DU PASSAGE</text><text class="cap" x="530" y="480">COUPE DU SEUIL ET DU LINTEAU</text>
+<g transform="translate(0 493)"><path d="M22 138V0H230V138H176V17H81V138Z" fill="url(#g)" stroke="#36423d" stroke-width="1.5"/><path class="profile" d="M81 138V17H176V138"/><path class="fine" d="M15 139H253"/>
+<path class="dim" d="M81 151H176"/><text class="dimension" x="112" y="169">2,32</text><path class="dim" d="M253 17V138"/><text class="dimension" x="265" y="84">2,95</text><text class="sub" x="305" y="64">Jambages droits</text><text class="sub" x="305" y="90">Enduit blanc mat</text></g>
+<g transform="translate(535 493)"><path d="M105 0H121V17H105Z M0 138H230V146H0Z" fill="url(#g)" stroke="#36423d" stroke-width="1.5"/>
+<path class="fine" d="M105 17V40M121 17V40"/><path class="dim" d="M105 32H121"/><path class="fine" d="M121 32H159"/><text class="dimension" x="168" y="37">0,38</text>
+<path d="M105 138H121" stroke="#639384" stroke-width="3"/><path class="fine" d="M118 137 153 102H225"/><text class="sub" x="236" y="106">Seuil affleurant</text><text class="sub" x="236" y="134">Raccord marbre / pierre claire</text></g>
+</g></svg>

@@ -1,0 +1,474 @@
+[
+  {
+    "id": "Night-In-Haven",
+    "title": "Night In Haven",
+    "canvas": [
+      1.7018,
+      2.54
+    ],
+    "frame": [
+      1.7618,
+      2.6
+    ],
+    "room": 1,
+    "wall": "Back wall",
+    "provisional": false,
+    "photo": "catalogue/Night-In-Haven/photo.webp",
+    "thumbnail": "catalogue/Night-In-Haven/miniature.webp",
+    "description": "Beneath the dark flower, white paint gathers into folds. Small touches of vermilion punctuate the surface.",
+    "details": [
+      "10 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/Night-In-Haven/relief.html",
+    "hd": "tactum/Night-In-Haven/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Beyond-Of-Invisible",
+    "title": "Beyond Of Invisible",
+    "canvas": [
+      1.4732,
+      2.1844
+    ],
+    "frame": [
+      1.5332,
+      2.2444
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · garden wall",
+    "provisional": false,
+    "photo": "catalogue/Beyond-Of-Invisible/photo.webp",
+    "thumbnail": "catalogue/Beyond-Of-Invisible/miniature.webp",
+    "description": "A white stroke folds back on itself beside pink ridges and curls of ochre.",
+    "details": [
+      "12 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "works/Beyond-Of-Invisible/Relief-Map.html",
+    "hd": "works/Beyond-Of-Invisible/hd/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Country-Boy",
+    "title": "Country Boy",
+    "canvas": [
+      1.6256,
+      2.1844
+    ],
+    "frame": [
+      1.6856,
+      2.2444
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · garden wall",
+    "provisional": false,
+    "photo": "catalogue/Country-Boy/photo.webp",
+    "thumbnail": "catalogue/Country-Boy/miniature.webp",
+    "description": "Blue and coral accents stand out against the grey and pink passages of the portrait.",
+    "details": [
+      "12 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "works/Country-Boy/Relief-Map.html",
+    "hd": "works/Country-Boy/hd/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Fisher-Man",
+    "title": "Fisher Man",
+    "canvas": [
+      1.6764,
+      1.6764
+    ],
+    "frame": [
+      1.7364,
+      1.7364
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · back wall",
+    "provisional": false,
+    "photo": "catalogue/Fisher-Man/photo.webp",
+    "thumbnail": "catalogue/Fisher-Man/miniature.webp",
+    "description": "Around the hat and the red triangle, thick deposits of white give the painted surface depth.",
+    "details": [
+      "14 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "works/Fisher-Man/Relief-Map.html",
+    "hd": "works/Fisher-Man/hd/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Young-Romanian-Peasant",
+    "title": "Young Romanian Peasant",
+    "canvas": [
+      1.6256,
+      2.1844
+    ],
+    "frame": [
+      1.6856,
+      2.2444
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · stone wall",
+    "provisional": false,
+    "photo": "catalogue/Young-Romanian-Peasant/photo.webp",
+    "thumbnail": "catalogue/Young-Romanian-Peasant/miniature.webp",
+    "description": "Several small drops of yellow paint pick out the chair.",
+    "details": [
+      "12 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "works/Young-Romanian-Peasant/Relief-Map.html",
+    "hd": "works/Young-Romanian-Peasant/hd/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Pot-Study-Lines",
+    "title": "Reference Painting 1",
+    "canvas": [
+      1.016,
+      1.27
+    ],
+    "frame": [
+      1.076,
+      1.33
+    ],
+    "room": 1,
+    "wall": "Right alcove",
+    "provisional": true,
+    "photo": "catalogue/Pot-Study-Lines/photo.webp",
+    "thumbnail": "catalogue/Pot-Study-Lines/miniature.webp",
+    "description": "Petals overlap in a bouquet held by a green vase. Fine cords of paint trace the outlines of the flowers.",
+    "details": [
+      "48 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version B.",
+      "15 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/Pot-Study-Lines/relief.html",
+    "hd": "tactum/Pot-Study-Lines/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Red-Guardian",
+    "title": "Red Guardian",
+    "canvas": [
+      1.6764,
+      2.1844
+    ],
+    "frame": [
+      1.7364,
+      2.2444
+    ],
+    "room": 1,
+    "wall": "Right wall",
+    "provisional": false,
+    "photo": "catalogue/Red-Guardian/photo.webp",
+    "thumbnail": "catalogue/Red-Guardian/miniature.webp",
+    "description": "A stroke of white crosses the colour beneath it. A yellow-green ridge rises above a fold in the paint.",
+    "details": [
+      "9 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "works/Red-Guardian/Relief-Map.html",
+    "hd": "works/Red-Guardian/hd/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Bright-Star-In-Universe",
+    "title": "Bright Star In Universe",
+    "canvas": [
+      0.9144,
+      1.2192
+    ],
+    "frame": [
+      0.9744,
+      1.2792
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · stone wall",
+    "provisional": false,
+    "photo": "catalogue/Bright-Star-In-Universe/photo.webp",
+    "thumbnail": "catalogue/Bright-Star-In-Universe/miniature.webp",
+    "description": "Layers of cream, pink and ivory overlap. Light from the side picks out their edges.",
+    "details": [
+      "13 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "works/Bright-Star-In-Universe/Relief-Map.html",
+    "hd": "works/Bright-Star-In-Universe/hd/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7041",
+    "title": "DSC-7041",
+    "canvas": [
+      1.012825,
+      1.27
+    ],
+    "frame": [
+      1.0728250000000001,
+      1.33
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · stone wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7041/photo.webp",
+    "thumbnail": "catalogue/DSC-7041/miniature.webp",
+    "description": "A diagonal stroke cuts across the figure. Near the head, ivory lines bend into hairpins.",
+    "details": [
+      "11 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "6 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7041/relief.html",
+    "hd": "tactum/DSC-7041/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "Debate",
+    "title": "Debate",
+    "canvas": [
+      1.27,
+      1.524
+    ],
+    "frame": [
+      1.33,
+      1.584
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · garden wall",
+    "provisional": false,
+    "photo": "catalogue/Debate/photo.webp",
+    "thumbnail": "catalogue/Debate/miniature.webp",
+    "description": "Three red figures stand together. Fine lines cross and recross near the tops of their faces.",
+    "details": [
+      "43 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "8 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/Debate/relief.html",
+    "hd": "tactum/Debate/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7042",
+    "title": "DSC-7042",
+    "canvas": [
+      1.27,
+      0.9710208333333332
+    ],
+    "frame": [
+      1.33,
+      1.0310208333333333
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · garden wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7042/photo.webp",
+    "thumbnail": "catalogue/DSC-7042/miniature.webp",
+    "description": "Green and blue-green loops stand out around the figure carrying a red flag.",
+    "details": [
+      "10 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "6 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7042/relief.html",
+    "hd": "tactum/DSC-7042/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7043",
+    "title": "DSC-7043",
+    "canvas": [
+      0.9816041666666666,
+      1.27
+    ],
+    "frame": [
+      1.0416041666666667,
+      1.33
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · stone wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7043/photo.webp",
+    "thumbnail": "catalogue/DSC-7043/miniature.webp",
+    "description": "Broad fields of ultramarine and red are crossed by strokes of ivory and brown.",
+    "details": [
+      "15 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "8 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7043/relief.html",
+    "hd": "tactum/DSC-7043/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7046",
+    "title": "DSC-7046",
+    "canvas": [
+      0.9715500000000001,
+      1.27
+    ],
+    "frame": [
+      1.0315500000000002,
+      1.33
+    ],
+    "room": 2,
+    "wall": "Sara Hildén · passage wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7046/photo.webp",
+    "thumbnail": "catalogue/DSC-7046/miniature.webp",
+    "description": "Faces emerge against a dark ground. A long vertical line ends in a drop of paint.",
+    "details": [
+      "13 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "7 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7046/relief.html",
+    "hd": "tactum/DSC-7046/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7047",
+    "title": "DSC-7047",
+    "canvas": [
+      1.27,
+      1.03505
+    ],
+    "frame": [
+      1.33,
+      1.09505
+    ],
+    "room": 1,
+    "wall": "Left wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7047/photo.webp",
+    "thumbnail": "catalogue/DSC-7047/miniature.webp",
+    "description": "Thick black outlines connect the oval shapes. Blue and ochre accents pick out their folds.",
+    "details": [
+      "15 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "8 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7047/relief.html",
+    "hd": "tactum/DSC-7047/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7050",
+    "title": "DSC-7050",
+    "canvas": [
+      1.0720916666666667,
+      1.27
+    ],
+    "frame": [
+      1.1320916666666667,
+      1.33
+    ],
+    "room": 1,
+    "wall": "Left wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7050/photo.webp",
+    "thumbnail": "catalogue/DSC-7050/miniature.webp",
+    "description": "Green, pink and ochre lines cross amid short strokes of many colours.",
+    "details": [
+      "13 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "6 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7050/relief.html",
+    "hd": "tactum/DSC-7050/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7052",
+    "title": "DSC-7052",
+    "canvas": [
+      1.0773833333333334,
+      1.27
+    ],
+    "frame": [
+      1.1373833333333334,
+      1.33
+    ],
+    "room": 1,
+    "wall": "Door wall",
+    "provisional": true,
+    "photo": "catalogue/DSC-7052/photo.webp",
+    "thumbnail": "catalogue/DSC-7052/miniature.webp",
+    "description": "Grey loops and raised yellow strokes cross fields of pink and violet.",
+    "details": [
+      "10 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "6 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7052/relief.html",
+    "hd": "tactum/DSC-7052/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7165",
+    "title": "Time Of The Year",
+    "canvas": [
+      1.27,
+      1.524
+    ],
+    "frame": [
+      1.33,
+      1.584
+    ],
+    "room": 1,
+    "wall": "Left wall",
+    "provisional": false,
+    "photo": "catalogue/DSC-7165/photo.webp",
+    "thumbnail": "catalogue/DSC-7165/miniature.webp",
+    "description": "Coral and pale pink folds break up the red composition. An ivory stroke passes over the green.",
+    "details": [
+      "17 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "8 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7165/relief.html",
+    "hd": "tactum/DSC-7165/",
+    "catalogueHalfTurn": false
+  },
+  {
+    "id": "DSC-7199",
+    "title": "Daily Life",
+    "canvas": [
+      1.27,
+      1.524
+    ],
+    "frame": [
+      1.33,
+      1.584
+    ],
+    "room": 1,
+    "wall": "Right wall",
+    "provisional": false,
+    "photo": "catalogue/DSC-7199/photo.webp",
+    "thumbnail": "catalogue/DSC-7199/miniature.webp",
+    "description": "On a pink ground, a yellow loop sits beside an oval. Pale lines cross a dark shape.",
+    "details": [
+      "9 traced paths guide the reconstruction of the raised paint lines.",
+      "Model version V7D1.",
+      "6 areas documented on the relief map.",
+      "Heights in millimetres describe the relief reconstructed from photographs."
+    ],
+    "report": "catalogue/DSC-7199/relief.html",
+    "hd": "tactum/DSC-7199/",
+    "catalogueHalfTurn": true
+  }
+]

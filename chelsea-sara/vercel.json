@@ -1,0 +1,8 @@
+{
+  "headers": [
+    {
+      "source": "/tactum/(.*)",
+      "headers": [{"key": "Access-Control-Allow-Origin", "value": "*"}]
+    }
+  ]
+}
