@@ -7,3 +7,5 @@ To run the complete exhibition locally, download `viewer.zip` and all 18 paintin
 This directory in the repository also contains the viewer, framed models and illustrated reports. For a Git checkout, extract the painting ZIPs here. Each painting ZIP contains the metadata and the original PNG bytes for every level of the color and relief pyramids. The release manifest lists the dimensions, level and tile count per painting.
 
 For the revised relief, extract the [December 13 update](https://github.com/julesrumeautennis-cmd/iarca-gallery/releases/tag/chelsea-sara-relief-2026-12-13) over that installation. It includes the 18 revised framed models, registered height corrections and updated viewer. Stored colours and native height pyramids come from the December 11 release.
+
+For the revised relief, extract the [December 13 update](https://github.com/julesrumeautennis-cmd/iarca-gallery/releases/tag/chelsea-sara-full-surface-2026-12-13) over that installation. It includes the 18 revised framed models, registered height corrections and updated viewer. Stored colours and native height pyramids come from the December 11 release.

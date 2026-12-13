@@ -1,0 +1,296 @@
+[
+  {
+    "id": "Night-In-Haven",
+    "size": [
+      2775,
+      4131
+    ],
+    "sampling_mm": 0.6148632292423142,
+    "actual_gain_above_0_1mm_pct": 8.505,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 31182,
+    "protected_reference_marks": [
+      "Coral brushwork",
+      "Ochre stroke",
+      "White bird",
+      "Flower centre",
+      "Dark bird",
+      "Pale oval",
+      "Lower splashes",
+      "Signature"
+    ]
+  },
+  {
+    "id": "Beyond-Of-Invisible",
+    "size": [
+      3012,
+      4466
+    ],
+    "sampling_mm": 0.4891177787729512,
+    "actual_gain_above_0_1mm_pct": 1.787,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 14919,
+    "protected_reference_marks": [
+      "Neck turn",
+      "Red field",
+      "Pale background",
+      "Mauve crossing",
+      "Red spray",
+      "Signature"
+    ]
+  },
+  {
+    "id": "Country-Boy",
+    "size": [
+      2706,
+      3732
+    ],
+    "sampling_mm": 0.5853161843515542,
+    "actual_gain_above_0_1mm_pct": 2.02,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 9535,
+    "protected_reference_marks": [
+      "Green cheek",
+      "Upper bird",
+      "Cream flecks",
+      "Red flower",
+      "White ground",
+      "Lower birds",
+      "Football",
+      "Signature"
+    ]
+  },
+  {
+    "id": "Fisher-Man",
+    "size": [
+      4149,
+      4149
+    ],
+    "sampling_mm": 0.4040491684743312,
+    "actual_gain_above_0_1mm_pct": 5.697,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 19125,
+    "protected_reference_marks": []
+  },
+  {
+    "id": "Young-Romanian-Peasant",
+    "size": [
+      3204,
+      4236
+    ],
+    "sampling_mm": 0.515675165250236,
+    "actual_gain_above_0_1mm_pct": 1.864,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 7478,
+    "protected_reference_marks": [
+      "Green head covering",
+      "Upper spindle",
+      "Face",
+      "Ochre cluster",
+      "Pink hem",
+      "Blue garment",
+      "Right background",
+      "Signature"
+    ]
+  },
+  {
+    "id": "Pot-Study-Lines",
+    "size": [
+      5760,
+      7200
+    ],
+    "sampling_mm": 0.1763888888888889,
+    "actual_gain_above_0_1mm_pct": 2.725,
+    "windows_with_gain": 12,
+    "mesh_vertices_raised": 11700,
+    "protected_reference_marks": [
+      "Signature"
+    ],
+    "control_added_mm": 0
+  },
+  {
+    "id": "Red-Guardian",
+    "size": [
+      2826,
+      3672
+    ],
+    "sampling_mm": 0.5948801742919391,
+    "actual_gain_above_0_1mm_pct": 1.804,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 8866,
+    "protected_reference_marks": [
+      "Fond",
+      "Visage",
+      "Oiseau",
+      "Bordeaux",
+      "Signature"
+    ]
+  },
+  {
+    "id": "Bright-Star-In-Universe",
+    "size": [
+      3162,
+      4254
+    ],
+    "sampling_mm": 0.28660084626234134,
+    "actual_gain_above_0_1mm_pct": 0.573,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 3600,
+    "protected_reference_marks": [
+      "White paint return",
+      "Ivory lip",
+      "Folded white tip",
+      "Pale central field",
+      "Burgundy scratches",
+      "Blue trails",
+      "Red droplet",
+      "Turquoise flecks",
+      "Plum spray"
+    ]
+  },
+  {
+    "id": "DSC-7041",
+    "size": [
+      5742,
+      7200
+    ],
+    "sampling_mm": 0.1763888888888889,
+    "actual_gain_above_0_1mm_pct": 22.058,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 180918,
+    "protected_reference_marks": [
+      "Quiet lower brown passage"
+    ]
+  },
+  {
+    "id": "Debate",
+    "size": [
+      6000,
+      7200
+    ],
+    "sampling_mm": 0.21166666666666667,
+    "actual_gain_above_0_1mm_pct": 12.684,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 63991,
+    "protected_reference_marks": [
+      "White signature"
+    ]
+  },
+  {
+    "id": "DSC-7042",
+    "size": [
+      7200,
+      5505
+    ],
+    "sampling_mm": 0.17638888888888887,
+    "actual_gain_above_0_1mm_pct": 15.247,
+    "windows_with_gain": 16,
+    "left_network_gain_above_0_1mm_pct": 28.76,
+    "mesh_vertices_raised": 216348,
+    "hand_traced_paths": 22,
+    "protected_reference_marks": [
+      "Quiet red flag passage"
+    ],
+    "control_added_mm": 0
+  },
+  {
+    "id": "DSC-7043",
+    "size": [
+      5565,
+      7200
+    ],
+    "sampling_mm": 0.1763888888888889,
+    "actual_gain_above_0_1mm_pct": 9.325,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 92344,
+    "protected_reference_marks": [
+      "Painted red field",
+      "Cream script-like mark"
+    ]
+  },
+  {
+    "id": "DSC-7046",
+    "size": [
+      5508,
+      7200
+    ],
+    "sampling_mm": 0.1763888888888889,
+    "actual_gain_above_0_1mm_pct": 7.789,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 50178,
+    "protected_reference_marks": [
+      "Pale ochre central field"
+    ]
+  },
+  {
+    "id": "DSC-7047",
+    "size": [
+      7200,
+      5868
+    ],
+    "sampling_mm": 0.17638888888888887,
+    "actual_gain_above_0_1mm_pct": 15.668,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 100900,
+    "protected_reference_marks": [
+      "Pale field between forms",
+      "Red signature"
+    ],
+    "control_added_mm": 0
+  },
+  {
+    "id": "DSC-7050",
+    "size": [
+      6078,
+      7200
+    ],
+    "sampling_mm": 0.1763888888888889,
+    "actual_gain_above_0_1mm_pct": 9.474,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 71361,
+    "protected_reference_marks": []
+  },
+  {
+    "id": "DSC-7052",
+    "size": [
+      6108,
+      7200
+    ],
+    "sampling_mm": 0.1763888888888889,
+    "actual_gain_above_0_1mm_pct": 7.634,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 126560,
+    "protected_reference_marks": [
+      "Quiet red pool"
+    ]
+  },
+  {
+    "id": "DSC-7165",
+    "size": [
+      5802,
+      7200
+    ],
+    "sampling_mm": 0.21166666666666667,
+    "actual_gain_above_0_1mm_pct": 7.318,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 79686,
+    "protected_reference_marks": [
+      "Printed heading",
+      "Lower-right flourish"
+    ]
+  },
+  {
+    "id": "DSC-7199",
+    "size": [
+      5766,
+      7200
+    ],
+    "sampling_mm": 0.21166666666666667,
+    "actual_gain_above_0_1mm_pct": 5.638,
+    "windows_with_gain": 16,
+    "mesh_vertices_raised": 69987,
+    "protected_reference_marks": [
+      "Quiet pale pink field"
+    ]
+  }
+]

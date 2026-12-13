@@ -21,3 +21,9 @@ The protected studio masters remain in their original locations. The minimum-hei
 To reproduce the audit and corrections, use Python with NumPy, Pillow and OpenCV. Run audit.py, detail-review.py, reconstruct.py and mesh.py from this directory. The first two scripts read the legacy public datasets over HTTPS. Rebuilding the gallery interface and deriving the public GLBs are separate publication steps.
 
 To reproduce the second pass, run collection_relief.py followed by collection_proof.py. Use the supplied landmark-guides.json for this collection only.
+
+## Whole-canvas revision
+
+The current delivery supersedes the landmark-only revisions described above. Each painting was sampled throughout in overlapping image windows. The reconstruction estimates a height floor from a lit ridge, a darker adjoining foot and a recovery in brightness beyond it, with support along the trace. Existing height is retained where it already exceeds the estimate. For DSC-7042, 22 additional guides follow long cord runs on the flag side, with local photographic support along each guide. The painted emblem, the black rim on DSC-7047 and the approved lower vase and table on the bouquet are explicit comparison areas. The close-up strip reads left to right as native colour, previous relief and revised relief under the same light. In the full-collection overview, yellow overlays show where the surface gained height. The percentage in each report is based on model gains exceeding 0.1 mm at the comparison resolution. Physical paint height was estimated from photographs.
+
+The scripts full_surface.py, finish_surface.py and whole_review.py reproduce the full-canvas pass from the December 13 landmark delivery in whole-canvas/baseline. The gallery uses the full height maps during inspection and lighter meshes for the room view.
