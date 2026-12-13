@@ -22,7 +22,8 @@
     ],
     "report": "catalogue/Night-In-Haven/relief.html",
     "hd": "tactum/Night-In-Haven/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/Night-In-Haven.png"
   },
   {
     "id": "Beyond-Of-Invisible",
@@ -47,7 +48,8 @@
     ],
     "report": "works/Beyond-Of-Invisible/Relief-Map.html",
     "hd": "works/Beyond-Of-Invisible/hd/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/Beyond-Of-Invisible.png"
   },
   {
     "id": "Country-Boy",
@@ -72,7 +74,8 @@
     ],
     "report": "works/Country-Boy/Relief-Map.html",
     "hd": "works/Country-Boy/hd/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/Country-Boy.png"
   },
   {
     "id": "Fisher-Man",
@@ -97,7 +100,8 @@
     ],
     "report": "works/Fisher-Man/Relief-Map.html",
     "hd": "works/Fisher-Man/hd/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/Fisher-Man.png"
   },
   {
     "id": "Young-Romanian-Peasant",
@@ -122,7 +126,8 @@
     ],
     "report": "works/Young-Romanian-Peasant/Relief-Map.html",
     "hd": "works/Young-Romanian-Peasant/hd/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/Young-Romanian-Peasant.png"
   },
   {
     "id": "Pot-Study-Lines",
@@ -149,7 +154,8 @@
     ],
     "report": "catalogue/Pot-Study-Lines/relief.html",
     "hd": "tactum/Pot-Study-Lines/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/Pot-Study-Lines.png"
   },
   {
     "id": "Red-Guardian",
@@ -174,7 +180,8 @@
     ],
     "report": "works/Red-Guardian/Relief-Map.html",
     "hd": "works/Red-Guardian/hd/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/Red-Guardian.png"
   },
   {
     "id": "Bright-Star-In-Universe",
@@ -199,7 +206,8 @@
     ],
     "report": "works/Bright-Star-In-Universe/Relief-Map.html",
     "hd": "works/Bright-Star-In-Universe/hd/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/Bright-Star-In-Universe.png"
   },
   {
     "id": "DSC-7041",
@@ -226,7 +234,8 @@
     ],
     "report": "catalogue/DSC-7041/relief.html",
     "hd": "tactum/DSC-7041/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/DSC-7041.png"
   },
   {
     "id": "Debate",
@@ -253,7 +262,8 @@
     ],
     "report": "catalogue/Debate/relief.html",
     "hd": "tactum/Debate/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/Debate.png"
   },
   {
     "id": "DSC-7042",
@@ -280,7 +290,8 @@
     ],
     "report": "catalogue/DSC-7042/relief.html",
     "hd": "tactum/DSC-7042/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/DSC-7042.png"
   },
   {
     "id": "DSC-7043",
@@ -307,7 +318,8 @@
     ],
     "report": "catalogue/DSC-7043/relief.html",
     "hd": "tactum/DSC-7043/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/DSC-7043.png"
   },
   {
     "id": "DSC-7046",
@@ -334,7 +346,8 @@
     ],
     "report": "catalogue/DSC-7046/relief.html",
     "hd": "tactum/DSC-7046/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/DSC-7046.png"
   },
   {
     "id": "DSC-7047",
@@ -361,7 +374,8 @@
     ],
     "report": "catalogue/DSC-7047/relief.html",
     "hd": "tactum/DSC-7047/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/DSC-7047.png"
   },
   {
     "id": "DSC-7050",
@@ -388,7 +402,8 @@
     ],
     "report": "catalogue/DSC-7050/relief.html",
     "hd": "tactum/DSC-7050/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/DSC-7050.png"
   },
   {
     "id": "DSC-7052",
@@ -415,7 +430,8 @@
     ],
     "report": "catalogue/DSC-7052/relief.html",
     "hd": "tactum/DSC-7052/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/DSC-7052.png"
   },
   {
     "id": "DSC-7165",
@@ -442,7 +458,8 @@
     ],
     "report": "catalogue/DSC-7165/relief.html",
     "hd": "tactum/DSC-7165/",
-    "catalogueHalfTurn": false
+    "catalogueHalfTurn": false,
+    "reliefRevision": "relief-v2/DSC-7165.png"
   },
   {
     "id": "DSC-7199",
@@ -469,6 +486,7 @@
     ],
     "report": "catalogue/DSC-7199/relief.html",
     "hd": "tactum/DSC-7199/",
-    "catalogueHalfTurn": true
+    "catalogueHalfTurn": true,
+    "reliefRevision": "relief-v2/DSC-7199.png"
   }
 ]
