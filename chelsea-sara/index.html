@@ -20,7 +20,6 @@
 #range{position:absolute;inset:0;opacity:0;width:100%;height:100%;touch-action:none;cursor:ew-resize}#handle{position:absolute;height:100%;width:2px;background:white;pointer-events:none}#handle b{position:absolute;top:50%;transform:translateX(-50%);border-radius:20px;background:white;padding:5px 10px}#handle span{display:none}
 .visit-top{position:absolute;top:max(15px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}.visit-top>*{pointer-events:auto}
 .visit-button,.visit-menu summary,#inspection,#handlamp,.walk,#full{background:#252722ee;color:white;border-radius:30px;box-shadow:0 2px 12px #25272218}.visit-button,.visit-menu summary{padding:9px 16px;font-size:14px}.visit-menu{position:relative}.visit-menu summary{list-style:none}.visit-menu summary::-webkit-details-marker{display:none}.menu-panel{position:absolute;right:0;top:calc(100% + 6px);max-height:70dvh;overflow:auto;background:var(--paper);padding:14px;width:min(295px,85vw);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #29292122}.menu-panel select,.menu-panel button{border:1px solid var(--line);border-radius:5px;padding:7px 10px;margin:2px 0}.menu-panel button[aria-pressed=true]{background:var(--ink);color:white}#places,.room-tools{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}#work-selector{width:100%}
-#loading:not(:empty){position:absolute;left:50%;top:16px;transform:translateX(-50%);padding:7px 12px;background:#fffffff0;border-radius:22px;font-size:13px}
 #tour-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media(min-width:520px) and (max-width:760px) and (max-height:520px){
   #stage .walk{left:max(12px,env(safe-area-inset-left));transform:none}
@@ -30,7 +29,7 @@
 #stage:has(#inspection:not([hidden])) .visit-top,#stage:has(#inspection:not([hidden])) .walk,#stage:has(#inspection:not([hidden])) #full{display:none}
 #sara-credit{position:absolute;left:12px;bottom:48px;background:#ffffffdc;font-size:11px;padding:6px;max-width:90%}#sara-credit a{color:inherit}
 #work-dialog{border:0;padding:0;color:var(--ink);background:var(--paper);width:min(950px,94vw);max-height:90dvh;overflow:auto;border-radius:8px;box-shadow:0 24px 80px #0003}#work-dialog::backdrop{background:#161814a8;backdrop-filter:blur(6px)}.card-body{display:grid;grid-template-columns:1.12fr 1fr;min-height:min(530px,77dvh)}.photo-pane{position:relative;--gutter:clamp(18px,3vw,45px);min-width:0;background:#eae9e1;display:grid;place-items:center;padding:clamp(18px,3vw,45px)}#card-photo{position:absolute;inset:var(--gutter);width:calc(100% - 2 * var(--gutter));height:calc(100% - 2 * var(--gutter));object-fit:contain}.card-text{align-self:center;padding:48px clamp(24px,3vw,54px)}.card-text h2{font:400 clamp(31px,3.7vw,52px)/1.04 var(--serif);letter-spacing:-.045em;margin:8px 0 20px}.card-text p{margin:0 0 16px}#card-room{color:#646558;font-size:13px}.card-sizes{margin:15px 0 22px;font-size:14px}.card-sizes div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:5px 0}.card-sizes dd{margin:0}.card-sizes dt{color:#65665b}#card-scale{font-size:13px;color:#696455}.primary{padding:11px 23px;background:var(--ink);color:white;border-radius:24px}.card-close{position:absolute;right:12px;top:12px;width:36px;height:36px;background:#ffffffe8;border-radius:50%;line-height:1;font-size:23px}.card-details{margin:14px 0 0}.card-details summary{font-size:13px;display:inline-block;list-style:none;text-underline-offset:3px}.card-details summary:hover{text-decoration:underline}.card-details summary::-webkit-details-marker{display:none}.card-details ul{padding-left:19px;font-size:14px}#work-dialog .card-details p{font-size:14px;margin:8px 0}
-@media(max-width:760px){#work-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.masthead{height:62px;margin-bottom:15px}#enter-gallery{height:35svh;min-height:235px}.hero-bottom{display:grid;justify-items:start;gap:13px}.hero-cta{padding:7px 13px;font-size:13px}.card-body{display:block}.photo-pane{height:30dvh}.card-text{padding:23px}.card-text h2{margin:5px 0 12px}.work-title{font-size:19px}.work-room{font-size:12px}#full{display:none}#inspection button{padding:8px}#inspection label{margin:0 3px}.walk{display:flex;position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:4px}#loading:not(:empty){top:65px}.visit-top{left:10px;right:10px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:760px){#work-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.masthead{height:62px;margin-bottom:15px}#enter-gallery{height:35svh;min-height:235px}.hero-bottom{display:grid;justify-items:start;gap:13px}.hero-cta{padding:7px 13px;font-size:13px}.card-body{display:block}.photo-pane{height:30dvh}.card-text{padding:23px}.card-text h2{margin:5px 0 12px}.work-title{font-size:19px}.work-room{font-size:12px}#full{display:none}#inspection button{padding:8px}#inspection label{margin:0 3px}.walk{display:flex;position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:4px}.visit-top{left:10px;right:10px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #collection-preview{position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;padding:0;border:0;margin:0;background:#f1eee8;overflow:hidden}#collection-preview canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#collection-preview .preview-back,#collection-preview [data-handlamp]{position:absolute;border-radius:50%;background:#fff;color:#24251f;width:44px;height:44px;font-size:21px}#collection-preview .preview-back{left:16px;top:16px}#collection-preview [data-handlamp]{transform:translate(-50%,-50%);touch-action:none;cursor:move}#collection-preview [data-inspection]{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#272720ed;color:white;border-radius:22px;display:flex;align-items:center;gap:3px;padding:5px 8px;max-width:96%;width:max-content;flex-wrap:wrap;justify-content:center}#collection-preview [data-inspection] button{padding:7px;color:white}#collection-preview [data-power]{width:48px;vertical-align:middle}#collection-preview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#171716}#collection-preview:has(iframe) canvas{display:none}#collection-preview .preview-back{z-index:1}
 .art-opening{position:absolute;inset:0;z-index:5;background:#f1eee8;color:var(--ink);display:grid;place-items:center;text-align:center;touch-action:none}
 .opening-content{display:grid;justify-items:center;gap:16px;font-size:13px;max-width:min(290px,80vw)}
@@ -122,8 +121,6 @@ button,summary{touch-action:manipulation}
 [data-power]{accent-color:#dfd5b9;cursor:pointer;min-height:32px}
 #inspection [data-zoom],#collection-preview [data-inspection] [data-zoom]{font-size:18px;line-height:1}
 [data-inspection] [role=status]:not(:empty){flex-basis:100%;text-align:center;font-size:12px}
-#stage #loading:not(:empty){max-width:calc(100% - 32px);text-align:center}
-#stage:has(#tour-step:not([data-start])) #loading:not(:empty){top:calc(var(--safe-top) + 50px)}
 /* Artwork label */
 #work-dialog{overscroll-behavior:contain;max-height:94dvh}
 #work-dialog .card-text{padding:42px clamp(24px,3vw,48px) 34px}
@@ -154,7 +151,6 @@ button,summary{touch-action:manipulation}
   .walk button{min-width:44px;height:42px}
   #tour-view{top:calc(var(--safe-top) + 54px);max-width:calc(100% - 30px);min-height:39px}
   #stop-name{font-size:17px}
-  #stage:has(#tour-step:not([data-start])) #loading:not(:empty){top:calc(var(--safe-top) + 100px)}
   #welcome-tip{padding:19px 18px}
   #welcome-tip h2{font-size:25px}
   .visit-cue{gap:9px}
@@ -233,7 +229,42 @@ button,summary{touch-action:manipulation}
 @media(min-width:761px) and (max-width:850px) and (pointer:coarse){
   #tour-nav:has([data-start]){bottom:calc(max(16px,env(safe-area-inset-bottom)) + 55px)}
 }
-@media(max-height:460px){#stage:has(#welcome-tip:not([hidden])) #loading{top:calc(var(--safe-top) + 50px)}}
+
+/* The visitor can walk or begin a tour before the room finishes loading. */
+#gallery-progress,#loading:not(:empty){
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  pointer-events:none;user-select:none;z-index:1;
+  background:var(--surface);color:var(--ink);box-shadow:var(--float);
+  border-radius:15px;font-size:13px;line-height:1.4;
+}
+#loading:not(:empty){width:max-content;max-width:calc(100% - 32px);padding:13px 18px;text-align:center}
+#gallery-progress{width:min(250px,calc(100% - 40px));padding:17px 20px 19px}
+.gallery-progress-label{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.gallery-progress-count{font-variant-numeric:tabular-nums;color:#616458;white-space:nowrap}
+.gallery-progress-count [data-loaded]{color:var(--ink);font-weight:500}
+.gallery-progress-track{display:block;position:relative;overflow:hidden;border-radius:3px;height:3px;margin-top:12px;background:#deded4}
+.gallery-progress-fill,.gallery-progress-track::after{position:absolute;inset:0;border-radius:inherit}
+.gallery-progress-fill{background:var(--ink);transform-origin:left;transform:scaleX(var(--portion,0))}
+#stage[data-opening] #gallery-progress,#stage:has(#visit-menu[open],#visit-guide[open]) #gallery-progress{display:none}
+@media(prefers-reduced-motion:no-preference){
+  #gallery-progress.complete{opacity:0;transition:opacity 180ms ease-in 340ms}
+  #gallery-progress:not(.complete){animation:gallery-arrive 200ms ease-out}
+  .gallery-progress-fill{transition:transform 270ms cubic-bezier(.22,.75,.28,1)}
+  /* A glint keeps the bar alive between arrivals without advancing the count. */
+  #gallery-progress:not(.complete) .gallery-progress-track::after{
+    content:'';background:linear-gradient(90deg,transparent 34%,#fff9 50%,transparent 66%);
+    animation:gallery-glint 1.65s ease-in-out infinite;
+  }
+  #gallery-progress[aria-valuenow="0"] .gallery-progress-track::after{
+    background:linear-gradient(90deg,transparent 34%,#74776a 50%,transparent 66%);
+  }
+}
+@keyframes gallery-arrive{from{opacity:.35}to{opacity:1}}
+@keyframes gallery-glint{from{transform:translateX(-70%)}to{transform:translateX(70%)}}
+/* On shorter screens, keep the tour button usable and show the tips once there is space. */
+@media(max-height:650px),(max-width:760px) and (max-height:755px){
+  #stage:has(#gallery-progress:not([hidden]),#loading:not(:empty)) #welcome-tip{display:none}
+}
 
 </style></head>
 <body class="catalogue-mode">
@@ -247,6 +278,10 @@ button,summary{touch-action:manipulation}
 <button id="room-help" class="visit-button guide-help" aria-label="Gallery help" aria-haspopup="dialog"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM9.25 9a2.8 2.8 0 1 1 4.15 2.44C12.5 12 12 12.48 12 13.5M12 16.7h.01"/></svg><span>Help</span></button>
 <details class="visit-menu" id="visit-menu"><summary aria-label="Gallery menu">Menu <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div class="menu-panel"><div id="places"></div><select id="work-selector" aria-label="Choose an artwork"><option value="">Choose an artwork…</option></select><div class="room-tools"><button id="lamp" aria-pressed="true">Spotlight on</button><button id="reset">Reset view</button><button id="compare" aria-pressed="false">Compare with reference</button></div><span id="label"></span><span id="work-caption" hidden></span></div></details></div></div>
 <div id="inspection" data-inspection role="group" aria-label="Inspect the artwork" hidden><button data-pose="0">Front</button><button data-pose="45">Oblique</button><button data-pose="76">Profile</button><button data-zoom=".77" aria-label="Zoom out">−</button><button data-zoom="1.3" aria-label="Zoom in">+</button><label>Light <input id="power" data-power type="range" min="0" max="100" value="60" aria-label="Light intensity"></label></div><button id="leave" class="visit-button" aria-label="Back to gallery"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back</button><div class="walk"><button aria-label="Move left" data-move="ArrowLeft">←</button><button aria-label="Move forward" data-move="ArrowUp">↑</button><button aria-label="Move back" data-move="ArrowDown">↓</button><button aria-label="Move right" data-move="ArrowRight">→</button></div><button id="full" title="Full screen" aria-label="Full screen">⛶</button><span id="loading" role="status"></span>
+<div id="gallery-progress" role="progressbar" aria-label="Loading artworks" aria-valuemin="0" aria-valuenow="0" hidden>
+  <div class="gallery-progress-label">Loading artworks<span class="gallery-progress-count" aria-hidden="true"><span data-loaded>0</span> / <span data-total></span></span></div>
+  <span class="gallery-progress-track" aria-hidden="true"><span class="gallery-progress-fill"></span></span>
+</div>
 <button id="tour-view" hidden aria-haspopup="dialog"><span id="stop-name"></span><span class="view-label">Details <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></button>
 <nav id="tour-nav" aria-label="Guided tour" hidden>
   <aside id="welcome-tip" class="visit-tip" hidden aria-labelledby="welcome-heading">
