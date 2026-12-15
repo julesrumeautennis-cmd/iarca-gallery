@@ -21,26 +21,9 @@
 .visit-top{position:absolute;top:max(15px,env(safe-area-inset-top));left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}.visit-top>*{pointer-events:auto}
 .visit-button,.visit-menu summary,#inspection,#handlamp,.walk,#full{background:#252722ee;color:white;border-radius:30px;box-shadow:0 2px 12px #25272218}.visit-button,.visit-menu summary{padding:9px 16px;font-size:14px}.visit-menu{position:relative}.visit-menu summary{list-style:none}.visit-menu summary::-webkit-details-marker{display:none}.menu-panel{position:absolute;right:0;top:calc(100% + 6px);max-height:70dvh;overflow:auto;background:var(--paper);padding:14px;width:min(295px,85vw);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 30px #29292122}.menu-panel select,.menu-panel button{border:1px solid var(--line);border-radius:5px;padding:7px 10px;margin:2px 0}.menu-panel button[aria-pressed=true]{background:var(--ink);color:white}#places,.room-tools{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}#work-selector{width:100%}
 #loading:not(:empty){position:absolute;left:50%;top:16px;transform:translateX(-50%);padding:7px 12px;background:#fffffff0;border-radius:22px;font-size:13px}
-#tour-step{position:absolute;left:50%;bottom:max(22px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:10px 19px 10px 22px;white-space:nowrap;background:var(--ink);font-size:14px;touch-action:manipulation}
-#tour-step svg{flex:none;transition:transform .18s ease-out}
-#tour-step:hover{background:#3c3e34}
-#tour-step:hover svg{transform:translateX(2px)}
-#tour-step:active{background:#171812}
-#tour-step[aria-busy=true]{cursor:progress}
-#tour-step[aria-busy=true] svg{visibility:hidden}
-#tour-step[aria-busy=true]::after{content:'';position:absolute;right:20px;width:10px;height:10px;border:2px solid #fff6;border-top-color:white;border-radius:50%;animation:tour-wait .8s linear infinite}
-#stage[data-opening] #tour-step,#stage:has(#inspection:not([hidden]),#ref:not([hidden]),#visit-menu[open]) #tour-step{visibility:hidden}
 #tour-status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@keyframes tour-wait{to{transform:rotate(1turn)}}
-@keyframes tour-invite{50%{opacity:.83;transform:translateX(-50%) scale(1.04)}}
-@media(prefers-reduced-motion:no-preference){
-  body:not(.catalogue-mode):not(:has(#work-dialog[open])) #tour-step[data-start]:not(:hover,:focus-visible,[aria-busy=true]){animation:tour-invite 2.1s ease-in-out 3}
-}
-@media(prefers-reduced-motion:reduce){#tour-step[aria-busy=true]::after{animation:none}}
-@media(max-width:760px){#tour-step{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 57px)}}
 @media(min-width:520px) and (max-width:760px) and (max-height:520px){
   #stage .walk{left:max(12px,env(safe-area-inset-left));transform:none}
-  #tour-step{bottom:max(16px,env(safe-area-inset-bottom))}
 }
 #full{position:absolute;right:16px;bottom:16px;padding:8px 14px;font-size:18px}.walk{display:none}.walk button{min-width:38px;height:39px;touch-action:none;color:inherit}
 #inspection{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:1px;padding:5px;width:max-content;max-width:calc(100% - 18px);flex-wrap:wrap}#inspection button{border-radius:20px;padding:8px 11px;font-size:13px}#inspection button:hover,#inspection button[aria-pressed=true]{background:#ffffff2b}#inspection label{font-size:13px;margin:0 8px;display:flex;align-items:center;gap:5px}#power{accent-color:#dfd5b9;width:56px}#handlamp{position:absolute;transform:translate(-50%,-50%);touch-action:none;cursor:move;padding:9px 15px;background:#fff5dc;color:#453c2d}
@@ -65,20 +48,235 @@
 #collection-preview .preview-back{z-index:6}
 [data-opening] [data-inspection],[data-opening] [data-handlamp]{visibility:hidden}
 @media(prefers-reduced-motion:reduce){.opening-track:after,.photo-loading:before{animation:none}.opening-track:after{width:100%;transform-origin:left;transform:scaleX(var(--loaded,0))}}
+/* The tour controls and help share the colours and type of the exhibition label. */
+:root{--float:0 4px 22px #29291d1c,0 1px 3px #29291d12;--surface:#fcfbf7;--safe-top:max(15px,env(safe-area-inset-top))}
+::selection{background:#dbdece;color:var(--ink)}
+button,summary{touch-action:manipulation}
+.visit-top,.visit-tools,.visit-button,.visit-menu summary,.tour-actions,.view-label,#tour-view,
+#art-tip,#stop-tip,.card-actions,#card-view,[data-handlamp],.visit-cue{display:flex;align-items:center;gap:8px}
+.visit-top{z-index:3;top:var(--safe-top);left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right))}
+.visit-top svg,#tour-nav svg,.guide-help svg,.card-actions svg{flex:none}
+.visit-top button,.visit-menu summary,.guide-help,#tour-step,#tour-prev,#tour-view{min-height:44px;justify-content:center;font-size:14px;white-space:nowrap}
+.visit-menu summary{gap:10px}
+.visit-tools{pointer-events:none}
+.visit-tools>*{pointer-events:auto}
+.visit-top button:not(.menu-panel *):hover,.visit-menu summary:hover,.guide-help:hover,#card-view:hover,.tour-actions button:hover:enabled{background:#3e4137}
+.menu-panel{max-height:calc(100dvh - var(--safe-top) - 76px);overscroll-behavior:contain}
+.menu-panel select{min-height:44px;font-size:16px}
+.menu-panel #label{font-size:13px;color:#56584d}
+#tour-nav{position:absolute;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:grid;justify-items:center;gap:12px;width:max-content;max-width:calc(100% - 28px);pointer-events:none}
+#tour-nav>*{pointer-events:auto}
+#stage[data-opening] :is(#tour-nav,#tour-view),#stage:has(#inspection:not([hidden]),#ref:not([hidden]),#visit-menu[open]) :is(#tour-nav,#tour-view,#tour-exit){visibility:hidden}
+#tour-view{position:absolute;top:var(--safe-top);left:50%;transform:translateX(-50%);max-width:min(460px,calc(100% - 620px));padding:0 12px 0 19px;background:var(--surface);border-radius:28px;gap:16px;box-shadow:var(--float)}
+#stop-name{overflow:hidden;text-overflow:ellipsis;font:19px/1.25 var(--serif);letter-spacing:-.025em}
+.view-label{font-size:13px;gap:4px;color:#515448}
+#tour-view:hover .view-label{text-decoration:underline;text-underline-offset:3px}
+#tour-view:hover{background:white}
+.tour-actions{gap:0;background:var(--ink);color:#fff;padding:3px;border-radius:30px;box-shadow:var(--float)}
+.tour-actions .visit-button{padding:9px 16px;background:transparent;box-shadow:none}
+.tour-actions .visit-button:disabled{opacity:.55;cursor:default}
+#tour-step,#tour-prev{position:relative;width:114px}
+#tour-count{min-width:62px;text-align:center;font-size:13px;font-variant-numeric:tabular-nums;color:#ecebdf}
+#tour-step[data-start]{width:auto;padding-inline:21px 18px;gap:14px}
+.tour-actions:has([data-start]){padding:0}
+#tour-step[aria-busy=true]{cursor:progress}
+#tour-step[aria-busy=true] svg{visibility:hidden}
+#tour-step[aria-busy=true]::after{content:'';position:absolute;right:17px;width:10px;height:10px;border:2px solid #fff6;border-top-color:white;border-radius:50%;animation:tour-wait .8s linear infinite}
+@keyframes tour-wait{to{transform:rotate(1turn)}}
+@keyframes tour-invite{50%{opacity:.85;transform:scale(1.04)}}
+@media(prefers-reduced-motion:no-preference){
+  body:not(.catalogue-mode):not(:has(dialog[open])) .tour-actions:has(#tour-step[data-start]:not(:hover,:focus-visible,[aria-busy=true])){animation:tour-invite 2.1s ease-in-out 3}
+}
+@media(prefers-reduced-motion:reduce){#tour-step[aria-busy=true]::after{animation:none}}
+.visit-tip,#visit-guide{color:var(--ink);background:var(--surface);box-shadow:var(--float);font-size:14px;line-height:1.45}
+.visit-tip{position:relative;border-radius:14px}
+#welcome-tip{width:min(398px,calc(100vw - 28px));padding:21px 23px}
+#welcome-tip h2,#visit-guide h2{margin:0 30px 8px 0;font:400 28px/1.1 var(--serif);letter-spacing:-.035em}
+#welcome-tip p{margin:0 0 14px;color:#54564d;text-wrap:pretty}
+.visit-cue{gap:11px;font-size:13px}
+.visit-cue+.visit-cue{margin-top:7px}
+.visit-cue svg{color:#505749}
+.dismiss-tip,.card-close,.preview-back{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;padding:0;flex:none}
+.dismiss-tip:hover,.card-close:hover{background:#eae9e1}
+#welcome-tip .dismiss-tip,#visit-guide .dismiss-tip{position:absolute;top:8px;right:8px}
+#stop-tip,#art-tip{font-size:13px;border-radius:12px;gap:2px;padding:3px 4px 3px 16px;text-wrap:pretty;line-height:1.35}
+#stop-tip{max-width:min(375px,calc(100vw - 28px))}
+#visit-guide{width:min(410px,calc(100vw - 32px));max-height:90dvh;overflow:auto;overscroll-behavior:contain;border:0;border-radius:14px;padding:26px}
+#visit-guide h2{font-size:30px}
+#visit-guide::backdrop{background:#18191265}
+#visit-guide dl{margin:20px 0 0}
+#visit-guide dt{font-weight:600;margin:15px 0 3px}
+#visit-guide dd{margin:0;color:#505247}
+#visit-guide dt+dd:not(:last-child){padding-bottom:13px;border-bottom:1px solid var(--line)}
+#art-help{position:absolute;z-index:2;right:max(16px,env(safe-area-inset-right));top:var(--safe-top)}
+#art-tip{position:absolute;z-index:2;right:max(16px,env(safe-area-inset-right));top:calc(var(--safe-top) + 56px);width:min(248px,calc(100vw - 32px))}
+#art-tip>span{padding-block:7px}
+#art-tip .dismiss-tip{align-self:flex-start}
+#handlamp,#collection-preview [data-handlamp]{display:flex;align-items:center;justify-content:center;width:auto;height:44px;min-width:44px;gap:7px;padding:0 16px;border-radius:26px;background:#fff4d5;color:#483a22;box-shadow:var(--float);font-size:14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#handlamp[aria-pressed=true],#collection-preview [data-handlamp][aria-pressed=true]{background:#f6d684}
+#collection-preview .preview-back{top:var(--safe-top);left:max(16px,env(safe-area-inset-left))}
+#inspection,#collection-preview [data-inspection]{padding:4px;gap:0;border-radius:25px;background:#252722f5}
+#inspection button,#collection-preview [data-inspection] button{min-height:40px;min-width:40px;padding:7px 10px;font-size:14px;border-radius:22px}
+#collection-preview [data-inspection] button:hover{background:#ffffff2b}
+#collection-preview [data-inspection] label,#inspection label{display:flex;gap:6px;margin:0 8px;align-items:center;font-size:13px}
+[data-power]{accent-color:#dfd5b9;cursor:pointer;min-height:32px}
+#inspection [data-zoom],#collection-preview [data-inspection] [data-zoom]{font-size:18px;line-height:1}
+[data-inspection] [role=status]:not(:empty){flex-basis:100%;text-align:center;font-size:12px}
+#stage #loading:not(:empty){max-width:calc(100% - 32px);text-align:center}
+#stage:has(#tour-step:not([data-start])) #loading:not(:empty){top:calc(var(--safe-top) + 50px)}
+/* Artwork label */
+#work-dialog{overscroll-behavior:contain;max-height:94dvh}
+#work-dialog .card-text{padding:42px clamp(24px,3vw,48px) 34px}
+.card-text #card-title{font-size:clamp(34px,3.4vw,49px);letter-spacing:-.035em;margin:4px 0 6px;text-wrap:balance}
+#card-artist{font-size:17px;color:#555849;margin-bottom:19px}
+#card-description{text-wrap:pretty}
+#card-thumb{position:absolute;inset:var(--gutter);width:calc(100% - 2 * var(--gutter));height:calc(100% - 2 * var(--gutter));object-fit:contain}
+.photo-pane:not(.photo-loading) #card-thumb,.photo-loading:has(#card-thumb[src]):before{display:none}
+#card-room{color:inherit;font-size:inherit}
+.card-sizes{font-size:13px;font-variant-numeric:tabular-nums}
+.card-sizes dd{text-align:right}
+.card-sizes dt{color:#5d6054}
+.card-actions{gap:14px}
+#card-view{flex:none;min-height:45px;padding-inline:19px;gap:12px;font-size:14px}
+#card-cue{font-size:13px;line-height:1.35;color:#595c51;max-width:22ch}
+.card-details summary{color:#4b4f43;text-decoration:underline;text-underline-offset:4px;padding-block:5px}
+.card-close{z-index:1;box-shadow:0 1px 5px #24251f10}
+@media(max-width:940px){
+  #tour-view{max-width:calc(100vw - 535px);padding-inline:14px;gap:10px}
+  .guide-help span{display:none}
+  .guide-help{width:44px;padding:0}
+}
+@media(max-width:760px){
+  .visit-top{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right))}
+  .visit-top,.visit-tools{gap:6px}
+  .visit-tools .visit-button:not(.guide-help),.visit-menu summary,#browse-works{padding-inline:12px;font-size:13px;gap:6px}
+  #tour-nav{bottom:calc(max(16px,env(safe-area-inset-bottom)) + 58px);gap:9px}
+  .walk button{min-width:44px;height:42px}
+  #tour-view{top:calc(var(--safe-top) + 54px);max-width:calc(100% - 30px);min-height:39px}
+  #stop-name{font-size:17px}
+  #stage:has(#tour-step:not([data-start])) #loading:not(:empty){top:calc(var(--safe-top) + 100px)}
+  #welcome-tip{padding:19px 18px}
+  #welcome-tip h2{font-size:25px}
+  .visit-cue{gap:9px}
+  #art-tip{top:calc(var(--safe-top) + 57px);right:50%;transform:translateX(50%);width:min(332px,calc(100vw - 28px))}
+  #collection-preview:has(iframe) #art-tip{width:min(252px,calc(100vw - 92px));right:12px;transform:none}
+  #work-dialog .card-text{padding:18px 21px}
+  #card-artist{font-size:15px;margin-bottom:12px}
+  .card-text #card-title{font-size:30px}
+  #card-description{font-size:14px;margin-bottom:10px}
+  .card-sizes{margin:10px 0 15px}
+  .card-sizes div{padding-block:4px}
+  .card-details{margin-top:8px}
+  .photo-pane{height:clamp(160px,26dvh,300px)}
+  .card-actions{gap:12px}
+  #card-cue{font-size:12px}
+  #card-view{padding-inline:14px}
+  #inspection button,#collection-preview [data-inspection] button{padding-inline:7px;font-size:13px}
+  #inspection label,#collection-preview [data-inspection] label{margin-inline:5px}
+  #inspection [data-power],#collection-preview [data-inspection] [data-power]{width:46px}
+}
+@media(max-width:365px){
+  .visit-tools .visit-button:not(.guide-help),.visit-menu summary,#browse-works{padding-inline:10px}
+  #browse-works svg{display:none}
+  #tour-step,#tour-prev{width:104px}
+  .tour-actions .visit-button{padding:8px}
+  #card-cue{display:none}
+}
+@media(max-width:760px) and (max-height:520px){
+  #welcome-tip{width:min(415px,calc(100vw - 26px));padding:13px 17px}
+  #welcome-tip h2{font-size:22px;margin-bottom:5px}
+  #welcome-tip p{font-size:13px;margin-bottom:7px}
+  .visit-cue+.visit-cue{margin-top:4px}
+  #stop-tip{display:none}
+  #tour-view{top:var(--safe-top);max-width:calc(100vw - 456px);min-height:42px}
+  #art-tip{transform:none;right:14px;width:205px}
+}
+@media(min-width:520px) and (max-width:760px) and (max-height:520px){
+  #tour-nav{bottom:max(14px,env(safe-area-inset-bottom))}
+  #stage:has(#tour-step:not([data-start])) .walk{flex-wrap:wrap;width:96px}
+  #stage:has(#tour-step:not([data-start])) .walk button{min-width:42px}
+}
+@media(max-height:590px){#stop-tip{display:none}}
+@media(pointer:coarse) and (min-width:761px){
+  #stage .walk{display:flex;position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:max(12px,env(safe-area-inset-left));padding:4px}
+  .walk button{width:44px;height:44px}
+  #stage #full{display:none}
+}
+.art-opening .retry-opening{position:static}
+.card-links{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 20px}
+.card-links a{font-size:13px;color:#474c40;text-underline-offset:4px}
+.card-links:has(details[open]){display:block}
+.card-links details[open] + a{display:inline-block;margin-top:8px}
+#card-scale{margin-top:-10px}
+@media(max-width:760px){.card-sizes div{gap:7px}.card-sizes dd{max-width:56%}}
+#leave{position:absolute;top:var(--safe-top);left:max(16px,env(safe-area-inset-left));min-height:44px;justify-content:center}
+#stage[data-opening] #leave,#inspection[hidden] + #leave{display:none}
+#leave:hover{background:#3e4137}
+@media(max-width:365px){
+  #leave{min-width:44px;padding:0;gap:0;font-size:0}
+  #inspection button,#collection-preview [data-inspection] button{padding-inline:5px;min-width:36px;font-size:12px}
+  #inspection label,#collection-preview [data-inspection] label{gap:2px;margin-inline:2px;font-size:12px}
+  #inspection [data-power],#collection-preview [data-inspection] [data-power]{width:36px}
+}
+@media(min-width:475px) and (max-width:650px) and (max-height:520px){
+  #tour-view{left:calc(50% - 48px);max-width:calc(100% - 355px)}
+  #tour-view #stop-name{display:none}
+  #tour-view{padding-inline:14px}
+}
+@media(max-height:440px) and (max-width:640px){
+  #welcome-tip{max-height:calc(100dvh - 155px);overflow-y:auto}
+}
+@media(max-width:474px) and (max-height:520px){
+  #tour-view{top:calc(var(--safe-top) + 48px);max-width:calc(100vw - 24px)}
+  #welcome-tip{max-height:calc(100dvh - 200px)}
+}
+@media(min-width:761px) and (max-width:850px) and (pointer:coarse){
+  #tour-nav:has([data-start]){bottom:calc(max(16px,env(safe-area-inset-bottom)) + 55px)}
+}
+@media(max-height:460px){#stage:has(#welcome-tip:not([hidden])) #loading{top:calc(var(--safe-top) + 50px)}}
+
 </style></head>
 <body class="catalogue-mode">
 <main id="catalogue"><header class="masthead"><span class="wordmark">Iarca Gallery</span><a href="#work-grid">Collection ↓</a></header>
 <button id="enter-gallery"><img id="gallery-hero" alt="" fetchpriority="high"><span class="hero-bottom"><span class="hero-name">Chelsea &amp; Sara Hildén</span><span class="hero-cta">Enter the 3D gallery <span aria-hidden="true">↗</span></span></span></button>
 <section aria-labelledby="list-title"><div class="list-header"><h1 id="list-title">Collection</h1><span id="work-count"></span></div><div id="work-grid"></div></section></main>
 <section id="gallery" aria-label="Gallery rooms" inert>
-<div id="stage"><div id="wrap"><canvas id="scene" aria-label="3D gallery tour" tabindex="0"></canvas><img id="ref" hidden alt="Original architectural reference" src="reference.png" data-sara="sara-reference.jpg"><div id="handle" hidden><span>Reference</span><b>↔</b><span>3D view</span></div><input id="range" type="range" min="0" max="100" value="50" hidden aria-label="Compare images"><button hidden id="handlamp" data-handlamp aria-label="Move the raking light" title="Hold and drag the light to reveal the surface relief">☼ Light</button></div>
-<div class="visit-top"><button class="visit-button" id="browse-works">← Collection</button><details class="visit-menu" id="visit-menu"><summary>Tour ☰</summary><div class="menu-panel"><div id="places"></div><select id="work-selector" aria-label="Choose an artwork"><option value="">Choose an artwork…</option></select><div class="room-tools"><button id="lamp" aria-pressed="true">Spotlight on</button><button id="reset">Reset view</button><button id="compare" aria-pressed="false">Compare with reference</button></div><span id="label"></span><span id="work-caption" hidden></span></div></details></div>
-<div id="inspection" data-inspection role="group" aria-label="Inspect the artwork" hidden><button data-pose="0">Front</button><button data-pose="45">Oblique</button><button data-pose="76">Profile</button><button data-zoom=".77" aria-label="Zoom out">−</button><button data-zoom="1.3" aria-label="Zoom in">+</button><label>Light <input id="power" data-power type="range" min="0" max="100" value="60" aria-label="Light intensity"></label><button id="leave">Back</button></div><div class="walk"><button aria-label="Move left" data-move="ArrowLeft">←</button><button aria-label="Move forward" data-move="ArrowUp">↑</button><button aria-label="Move back" data-move="ArrowDown">↓</button><button aria-label="Move right" data-move="ArrowRight">→</button></div><button id="full" title="Full screen" aria-label="Full screen">⛶</button><span id="loading" role="status"></span>
-<button id="tour-step" class="visit-button" hidden><span>Start the tour</span><svg aria-hidden="true" width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 8h15M10 2l6 6-6 6"/></svg></button>
+<div id="stage"><div id="wrap"><canvas id="scene" aria-label="3D gallery tour" aria-describedby="walk-cue open-cue" tabindex="0"></canvas><img id="ref" hidden alt="Original architectural reference" src="reference.png" data-sara="sara-reference.jpg"><div id="handle" hidden><span>Reference</span><b>↔</b><span>3D view</span></div><input id="range" type="range" min="0" max="100" value="50" hidden aria-label="Compare images"><button hidden id="handlamp" data-handlamp aria-label="Move the raking light" title="Drag the light across the painting"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>Light</button></div>
+<div class="visit-top"><button class="visit-button" id="browse-works"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Collection</button><div class="visit-tools">
+<button id="tour-exit" class="visit-button" hidden aria-label="Exit tour">Exit tour</button>
+<button id="room-help" class="visit-button guide-help" aria-label="Gallery help" aria-haspopup="dialog"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM9.25 9a2.8 2.8 0 1 1 4.15 2.44C12.5 12 12 12.48 12 13.5M12 16.7h.01"/></svg><span>Help</span></button>
+<details class="visit-menu" id="visit-menu"><summary aria-label="Gallery menu">Menu <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div class="menu-panel"><div id="places"></div><select id="work-selector" aria-label="Choose an artwork"><option value="">Choose an artwork…</option></select><div class="room-tools"><button id="lamp" aria-pressed="true">Spotlight on</button><button id="reset">Reset view</button><button id="compare" aria-pressed="false">Compare with reference</button></div><span id="label"></span><span id="work-caption" hidden></span></div></details></div></div>
+<div id="inspection" data-inspection role="group" aria-label="Inspect the artwork" hidden><button data-pose="0">Front</button><button data-pose="45">Oblique</button><button data-pose="76">Profile</button><button data-zoom=".77" aria-label="Zoom out">−</button><button data-zoom="1.3" aria-label="Zoom in">+</button><label>Light <input id="power" data-power type="range" min="0" max="100" value="60" aria-label="Light intensity"></label></div><button id="leave" class="visit-button" aria-label="Back to gallery"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back</button><div class="walk"><button aria-label="Move left" data-move="ArrowLeft">←</button><button aria-label="Move forward" data-move="ArrowUp">↑</button><button aria-label="Move back" data-move="ArrowDown">↓</button><button aria-label="Move right" data-move="ArrowRight">→</button></div><button id="full" title="Full screen" aria-label="Full screen">⛶</button><span id="loading" role="status"></span>
+<button id="tour-view" hidden aria-haspopup="dialog"><span id="stop-name"></span><span class="view-label">Details <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></button>
+<nav id="tour-nav" aria-label="Guided tour" hidden>
+  <aside id="welcome-tip" class="visit-tip" hidden aria-labelledby="welcome-heading">
+    <button class="dismiss-tip" aria-label="Dismiss introduction"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+    <h2 id="welcome-heading">Explore the gallery</h2>
+    <p>Follow the tour through <span id="visit-total">18</span> paintings in Chelsea and Sara Hildén, or walk at your own pace.</p>
+    <div class="visit-cue"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-12-4-4 4 4 4m8-8 4 4-4 4M12 4v16m-4-12 4-4 4 4M8 16l4 4 4-4"/></svg><span id="walk-cue"></span></div>
+    <div class="visit-cue"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h18v15H3zM6 15l4-4 3 3 2-2 3 3M15.5 8.5h.1"/></svg><span id="open-cue"></span></div>
+  </aside>
+  <div id="stop-tip" class="visit-tip" hidden><span></span><button class="dismiss-tip" aria-label="Dismiss painting tip"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="tour-actions">
+    <button id="tour-prev" class="visit-button" aria-label="Previous painting" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Previous</button>
+    <span id="tour-count" hidden></span>
+    <button id="tour-step" class="visit-button" hidden><span>Start the tour</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  </div>
+</nav>
 <span id="tour-status" role="status"></span>
 <p id="sara-credit" hidden>Tampere competition rendering, 2020 · Architecture Office, William Guthrie and Francesco Paini.</p></div></section>
-<dialog id="work-dialog" aria-labelledby="card-title"><article class="card-body"><div class="photo-pane"><img id="card-photo" alt=""></div><div class="card-text"><span id="card-room"></span><h2 id="card-title"></h2><p id="card-description"></p><dl class="card-sizes"><div><dt>Canvas</dt><dd id="card-canvas"></dd></div><div><dt>Framed</dt><dd id="card-frame"></dd></div></dl><p id="card-scale" hidden>Estimated dimensions</p><button id="card-view" class="primary" lang="en" autofocus>View in 3D</button><details class="card-details" id="card-details"><summary><span aria-hidden="true">⚙</span> Relief details</summary><div id="card-report"></div></details></div><button class="card-close" id="card-close" aria-label="Close artwork details">×</button></article></dialog>
-<dialog id="collection-preview" aria-label="Artwork preview"><canvas tabindex="0" aria-label="Interactive Tactum artwork"></canvas><button class="preview-back" aria-label="Back to artwork details" title="Back to artwork details">←</button><button data-handlamp hidden title="Hold and drag to light the relief" aria-label="Move the light">☼</button><div data-inspection hidden><button data-pose="0">Front</button><button data-pose="45">Oblique</button><button data-pose="76">Profile</button><button data-zoom=".77" aria-label="Zoom out">−</button><button data-zoom="1.3" aria-label="Zoom in">+</button><label>Light <input data-power type="range" min="0" max="100" value="60"></label></div></dialog>
+<dialog id="work-dialog" aria-labelledby="card-title"><article class="card-body"><div class="photo-pane"><img id="card-thumb" alt="" aria-hidden="true"><img id="card-photo" alt=""></div><div class="card-text"><h2 id="card-title"></h2><p id="card-artist"></p><p id="card-description"></p><dl class="card-sizes">
+<div><dt>Date painted</dt><dd id="card-date"></dd></div>
+<div><dt>Medium</dt><dd id="card-medium"></dd></div>
+<div><dt>On view</dt><dd id="card-room"></dd></div>
+<div><dt>Added to collection</dt><dd id="card-published"></dd></div><div><dt>Canvas (W × H)</dt><dd id="card-canvas"></dd></div><div><dt>Framed model</dt><dd id="card-frame"></dd></div></dl><p id="card-scale" hidden>Estimated dimensions</p><div class="card-actions"><button id="card-view" class="primary" lang="en" autofocus>View in 3D <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><span id="card-cue"></span></div><div class="card-links"><details class="card-details" id="card-details"><summary>Relief details</summary><div id="card-report"></div></details><a id="card-source" target="_blank" rel="noopener" hidden>Artist’s listing</a></div></div><button class="card-close" id="card-close" aria-label="Close artwork details"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></article></dialog>
+<dialog id="collection-preview" aria-label="Artwork preview"><canvas tabindex="0" aria-label="Interactive Tactum artwork"></canvas><button class="preview-back" aria-label="Back to artwork details" title="Back to artwork details"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button><button data-handlamp hidden title="Drag the light across the painting" aria-label="Move the light"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0ZM12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>Light</button><div data-inspection role="group" aria-label="Inspect the artwork" hidden><button data-pose="0">Front</button><button data-pose="45">Oblique</button><button data-pose="76">Profile</button><button data-zoom=".77" aria-label="Zoom out">−</button><button data-zoom="1.3" aria-label="Zoom in">+</button><label>Light <input data-power aria-label="Light intensity" type="range" min="0" max="100" value="60"></label></div></dialog>
+<button id="art-help" hidden class="visit-button guide-help" aria-label="3D viewing help" aria-haspopup="dialog"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM9.25 9a2.8 2.8 0 1 1 4.15 2.44C12.5 12 12 12.48 12 13.5M12 16.7h.01"/></svg><span>Help</span></button>
+<aside id="art-tip" class="visit-tip" role="status" hidden><span></span><button class="dismiss-tip" aria-label="Dismiss light tip"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></aside>
+<dialog id="visit-guide" aria-labelledby="guide-title">
+  <button class="dismiss-tip" aria-label="Close help" autofocus><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <h2 id="guide-title"></h2><dl></dl>
+</dialog>
 <script type="application/json" id="catalogue-data">[
   {
     "id": "Night-In-Haven",

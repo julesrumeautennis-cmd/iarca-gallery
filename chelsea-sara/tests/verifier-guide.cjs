@@ -1,0 +1,67 @@
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const url=process.argv[2];
+assert(url,'Pass the local or deployed gallery URL.');
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
+  try{
+    const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    page.setDefaultTimeout(40000);
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    const works=await page.locator('.work-tile').evaluateAll(xs=>xs.map(x=>[x.dataset.work,x.querySelector('.work-title').textContent]));
+    assert.equal(works.length,23);
+    let sources=0,materials=0;
+    for(const [id,title] of works) {
+      await page.locator('[data-work="'+id+'"]').tap();
+      await page.waitForSelector('#work-dialog[open]');
+      assert.equal(await page.innerText('#card-title'),title);
+      assert.equal(await page.innerText('#card-artist'),'Costel Iarca');
+      assert.equal(await page.innerText('#card-date'),'Undated');
+      assert.equal(await page.innerText('#card-published'),id.startsWith('DSC-72')?'Dec 14, 2026':'Dec 11, 2026');
+      await page.waitForFunction(()=>document.getElementById('card-photo').naturalWidth>0 && document.getElementById('card-thumb').naturalWidth>0);
+      assert(await page.locator('#work-dialog').evaluate(n=>n.scrollWidth<=n.clientWidth));
+      if(await page.isVisible('#card-source'))sources++;
+      if(await page.isVisible('#card-medium'))materials++;
+      if(id==='Pot-Study-Lines')assert.equal(title,'Still Life Nr6');
+      if(id==='Night-In-Haven')assert.equal(title,'Night In Heaven');
+      if(id==='DSC-7203')assert.equal(title,'Poem Expressed');
+      await page.tap('#card-close');
+    }
+    assert.equal(sources,11);assert.equal(materials,10);
+    console.log('All 23 labels and images verified, 11 artist links and 10 materials.');
+    await page.tap('#enter-gallery');await page.waitForSelector('#welcome-tip');
+    assert.match(await page.innerText('#walk-cue'),/Swipe/);
+    await page.tap('#room-help');await page.waitForSelector('#visit-guide[open]');
+    await page.keyboard.press('Escape');
+    await page.tap('#welcome-tip button');
+    await page.tap('#tour-step');await page.waitForFunction(()=>document.querySelector('#tour-count').innerText==='1 / 18');
+    assert(await page.isVisible('#stop-tip'));
+    await page.tap('#tour-view');await page.waitForSelector('#work-dialog[open]');
+    await page.tap('#card-view');await page.waitForSelector('#art-tip');
+    await page.tap('#art-help');
+    await page.waitForSelector('#visit-guide[open]');await page.tap('#visit-guide button');
+    const lamp=page.locator('#handlamp');
+    await lamp.focus();await page.keyboard.down('ArrowRight');assert.equal(await lamp.getAttribute('aria-pressed'),'true');
+    assert(!await page.isVisible('#art-tip'));await page.keyboard.up('ArrowRight');assert.equal(await lamp.getAttribute('aria-pressed'),'false');
+    await page.tap('#leave');
+    assert.equal(await page.innerText('#tour-count'),'1 / 18');
+    await page.tap('#tour-step');await page.waitForFunction(()=>document.querySelector('#tour-count').innerText==='2 / 18');
+    await page.tap('#tour-prev');await page.waitForFunction(()=>document.querySelector('#tour-count').innerText==='1 / 18');
+    assert(!await page.isVisible('#stop-tip'));
+    const pos=await page.evaluate(()=>info().position);
+    await page.tap('#tour-exit');assert.deepEqual(await page.evaluate(()=>info().position),pos);
+    await page.tap('#browse-works');await page.tap('#enter-gallery');
+    assert(!await page.isVisible('#welcome-tip'));
+    await page.tap('#room-help');await page.waitForSelector('#visit-guide[open]');await page.tap('#visit-guide button');
+    console.log('Hints, Help, keyboard light, 3D Back, mobile Previous and return visit verified.');
+    await page.tap('#browse-works');await page.tap('[data-work="Night-In-Haven"]');await page.tap('#card-view');
+    await page.waitForSelector('#art-help');assert(!await page.isVisible('#art-tip'));
+    await page.tap('#art-help');await page.waitForSelector('#visit-guide[open]');await page.keyboard.press('Escape');
+    assert(await page.isVisible('#collection-preview'));assert(!await page.isVisible('#visit-guide'));
+    await page.tap('.preview-back');await page.waitForSelector('#work-dialog[open]');
+    assert.equal(await page.innerText('#card-title'),'Night In Heaven');
+    await page.tap('#card-close');assert.deepEqual(errors,[]);
+    console.log('Collection and gallery shared hints. Escape, touch and Back passed.');
+  }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

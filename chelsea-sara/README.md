@@ -20,3 +20,17 @@ For a local installation, use the viewer files from this branch. Put the 23 `.bi
 Each opening bundle contains compressed colour and relief tiles at every resolution. The reader decodes tiles in view, then refines them with the original PNGs. If the connection is slow, an already rendered painting becomes interactive while the rest of the bundle downloads. The compressed frames preserve the original vertex attributes, triangle winding and embedded textures.
 
 With Playwright and Chrome installed, run `node tests/verifier-tour.cjs http://localhost:8000/` and `node tests/verifier-ouverture.cjs http://localhost:8000/` from this directory. The optional `--viewers` check requires the five standalone demos and their datasets on the same origin.
+
+## Visitor controls and artwork records
+
+The introduction explains walking and looking around. Select **Start the tour**, then use **Previous** and **Next** in either room. The painting title opens its details. **View in 3D** opens the surface viewer. **Back** returns to the same stop, and **Exit tour** keeps the current camera position. The **Help** button explains the controls for the current viewer and input device. The site remembers dismissed tips on that browser. If local storage is unavailable, it remembers them for the current page.
+
+The [artwork records](artwork-records.json) are included in the browser build. They use the original asset IDs. The gallery displays verified titles where available. The source photographs, native relief data, model dimensions and internal filenames are unchanged.
+
+- Ten works match images in [Costel Iarca’s shop](https://www.iarcagallery.com/shop). Their cards link to the corresponding listing. *Fisher Man* also appears in his [Graffiti portfolio](https://www.iarcagallery.com/copy-of-3d?pgid=l8250jxm-0a1af357-16b1-4726-9b4c-99cf279176a0). The artist describes his approach to raised lines in his [biography](https://www.iarcagallery.com/biography).
+- The available records do not establish the paintings’ creation years or first publication dates. “Undated” means no verified creation date is available. “Added to collection” records the first documented inclusion in this two-room catalogue, on [December 11](https://github.com/julesrumeautennis-cmd/iarca-gallery/commit/9ce8138ed9ef3fe728013378f466457da47c4d75) or [December 14](https://github.com/julesrumeautennis-cmd/iarca-gallery/commit/98e08f09df0a34e8487bc752309c38bde102d639), 2026.
+- Dimensions use width × height. Where a shop listing and the digital installation differ, the card shows the artist’s canvas dimensions separately from the model dimensions. Estimates remain labelled.
+
+With Playwright and Chrome installed, run `node tests/verifier-guide.cjs https://iarca-chelsea.vercel.app/` and `node tests/verifier-tour.cjs https://iarca-chelsea.vercel.app/`. These cover all artwork cards, returning visitors, touch controls, keyboard access, the painting light, the complete tour and reverse travel between the rooms.
+
+[Visitor research and artwork sources](visitor-notes.md)
