@@ -488,5 +488,115 @@
     "hd": "tactum/DSC-7199/",
     "catalogueHalfTurn": true,
     "reliefRevision": "relief-v2/DSC-7199.png"
+  },
+  {
+    "id": "DSC-7200",
+    "title": "DSC-7200",
+    "room": null,
+    "canvas": [
+      0.9784291666666667,
+      1.27
+    ],
+    "frame": [
+      1.038429,
+      1.33
+    ],
+    "provisional": true,
+    "photo": "catalogue/DSC-7200/photo.webp",
+    "thumbnail": "catalogue/DSC-7200/miniature.webp",
+    "viewer": "viewers/DSC-7200/demo/",
+    "description": "A pale fold of paint catches the light against the blue portrait.",
+    "details": [
+      "Relief estimated from 16 overlapping regions of the source photograph.",
+      "The narrow white fold ends against the darker strand."
+    ]
+  },
+  {
+    "id": "DSC-7203",
+    "title": "DSC-7203",
+    "room": null,
+    "canvas": [
+      1.0112375,
+      1.27
+    ],
+    "frame": [
+      1.071238,
+      1.33
+    ],
+    "provisional": true,
+    "photo": "catalogue/DSC-7203/photo.webp",
+    "thumbnail": "catalogue/DSC-7203/miniature.webp",
+    "viewer": "viewers/DSC-7203/demo/",
+    "description": "A pale sweep of paint curls back over the red ground.",
+    "details": [
+      "Relief estimated from 16 overlapping regions of the source photograph.",
+      "The upper edge of the pale sweep forms a lip across the red stroke."
+    ]
+  },
+  {
+    "id": "DSC-7204",
+    "title": "DSC-7204",
+    "room": null,
+    "canvas": [
+      1.0112375,
+      1.27
+    ],
+    "frame": [
+      1.071238,
+      1.33
+    ],
+    "provisional": true,
+    "photo": "catalogue/DSC-7204/photo.webp",
+    "thumbnail": "catalogue/DSC-7204/miniature.webp",
+    "viewer": "viewers/DSC-7204/demo/",
+    "description": "A pale ridge stands out against the dark blue paint.",
+    "details": [
+      "Relief estimated from 16 overlapping regions of the source photograph.",
+      "A horizontal pale shelf crosses the darker ground and has a shaded underside."
+    ]
+  },
+  {
+    "id": "DSC-7206",
+    "title": "DSC-7206",
+    "room": null,
+    "canvas": [
+      1.0260541666666667,
+      1.27
+    ],
+    "frame": [
+      1.086054,
+      1.33
+    ],
+    "provisional": true,
+    "photo": "catalogue/DSC-7206/photo.webp",
+    "thumbnail": "catalogue/DSC-7206/miniature.webp",
+    "viewer": "viewers/DSC-7206/demo/",
+    "description": "A pale curl and a small yellow deposit rise from the surface of the portrait.",
+    "details": [
+      "Relief estimated from 16 overlapping regions of the source photograph.",
+      "A pale curled tip protrudes over dark pigment."
+    ]
+  },
+  {
+    "id": "DSC-7207",
+    "title": "DSC-7207",
+    "room": null,
+    "canvas": [
+      1.0175875,
+      1.27
+    ],
+    "frame": [
+      1.077588,
+      1.33
+    ],
+    "provisional": true,
+    "photo": "catalogue/DSC-7207/photo.webp",
+    "thumbnail": "catalogue/DSC-7207/miniature.webp",
+    "viewer": "viewers/DSC-7207/demo/",
+    "description": "Folded strokes around the neck catch the light on the winged figure.",
+    "details": [
+      "Relief estimated from 16 overlapping regions of the source photograph.",
+      "A pale deposit curls across the pink underlayer."
+    ]
   }
 ]

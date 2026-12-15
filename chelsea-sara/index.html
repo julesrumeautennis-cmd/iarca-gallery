@@ -27,7 +27,7 @@
 #sara-credit{position:absolute;left:12px;bottom:48px;background:#ffffffdc;font-size:11px;padding:6px;max-width:90%}#sara-credit a{color:inherit}
 #work-dialog{border:0;padding:0;color:var(--ink);background:var(--paper);width:min(950px,94vw);max-height:90dvh;overflow:auto;border-radius:8px;box-shadow:0 24px 80px #0003}#work-dialog::backdrop{background:#161814a8;backdrop-filter:blur(6px)}.card-body{display:grid;grid-template-columns:1.12fr 1fr;min-height:min(530px,77dvh)}.photo-pane{position:relative;--gutter:clamp(18px,3vw,45px);min-width:0;background:#eae9e1;display:grid;place-items:center;padding:clamp(18px,3vw,45px)}#card-photo{position:absolute;inset:var(--gutter);width:calc(100% - 2 * var(--gutter));height:calc(100% - 2 * var(--gutter));object-fit:contain}.card-text{align-self:center;padding:48px clamp(24px,3vw,54px)}.card-text h2{font:400 clamp(31px,3.7vw,52px)/1.04 var(--serif);letter-spacing:-.045em;margin:8px 0 20px}.card-text p{margin:0 0 16px}#card-room{color:#646558;font-size:13px}.card-sizes{margin:15px 0 22px;font-size:14px}.card-sizes div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:5px 0}.card-sizes dd{margin:0}.card-sizes dt{color:#65665b}#card-scale{font-size:13px;color:#696455}.primary{padding:11px 23px;background:var(--ink);color:white;border-radius:24px}.card-close{position:absolute;right:12px;top:12px;width:36px;height:36px;background:#ffffffe8;border-radius:50%;line-height:1;font-size:23px}.card-details{margin:14px 0 0}.card-details summary{font-size:13px;display:inline-block;list-style:none;text-underline-offset:3px}.card-details summary:hover{text-decoration:underline}.card-details summary::-webkit-details-marker{display:none}.card-details ul{padding-left:19px;font-size:14px}#work-dialog .card-details p{font-size:14px;margin:8px 0}
 @media(max-width:760px){#work-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.masthead{height:62px;margin-bottom:15px}#enter-gallery{height:35svh;min-height:235px}.hero-bottom{display:grid;justify-items:start;gap:13px}.hero-cta{padding:7px 13px;font-size:13px}.card-body{display:block}.photo-pane{height:30dvh}.card-text{padding:23px}.card-text h2{margin:5px 0 12px}.work-title{font-size:19px}.work-room{font-size:12px}#full{display:none}#inspection button{padding:8px}#inspection label{margin:0 3px}.walk{display:flex;position:absolute;bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:4px}#loading:not(:empty){top:65px}.visit-top{left:10px;right:10px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-#collection-preview{position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;padding:0;border:0;margin:0;background:#f1eee8;overflow:hidden}#collection-preview canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#collection-preview .preview-back,#collection-preview [data-handlamp]{position:absolute;border-radius:50%;background:#fff;color:#24251f;width:44px;height:44px;font-size:21px}#collection-preview .preview-back{left:16px;top:16px}#collection-preview [data-handlamp]{transform:translate(-50%,-50%);touch-action:none;cursor:move}#collection-preview [data-inspection]{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#272720ed;color:white;border-radius:22px;display:flex;align-items:center;gap:3px;padding:5px 8px;max-width:96%;width:max-content;flex-wrap:wrap;justify-content:center}#collection-preview [data-inspection] button{padding:7px;color:white}#collection-preview [data-power]{width:48px;vertical-align:middle}#collection-preview .preview-status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}</style></head>
+#collection-preview{position:fixed;inset:0;width:100%;max-width:none;height:100%;height:100dvh;max-height:none;padding:0;border:0;margin:0;background:#f1eee8;overflow:hidden}#collection-preview canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#collection-preview .preview-back,#collection-preview [data-handlamp]{position:absolute;border-radius:50%;background:#fff;color:#24251f;width:44px;height:44px;font-size:21px}#collection-preview .preview-back{left:16px;top:16px}#collection-preview [data-handlamp]{transform:translate(-50%,-50%);touch-action:none;cursor:move}#collection-preview [data-inspection]{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#272720ed;color:white;border-radius:22px;display:flex;align-items:center;gap:3px;padding:5px 8px;max-width:96%;width:max-content;flex-wrap:wrap;justify-content:center}#collection-preview [data-inspection] button{padding:7px;color:white}#collection-preview [data-power]{width:48px;vertical-align:middle}#collection-preview .preview-status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);pointer-events:none}#collection-preview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#171716}#collection-preview:has(iframe) canvas{display:none}#collection-preview .preview-back{z-index:1}</style></head>
 <body class="catalogue-mode">
 <main id="catalogue"><header class="masthead"><span class="wordmark">Iarca Gallery</span><a href="#work-grid">Collection ↓</a></header>
 <button id="enter-gallery"><img id="gallery-hero" alt="" fetchpriority="high"><span class="hero-bottom"><span class="hero-name">Chelsea &amp; Sara Hildén</span><span class="hero-cta">Enter the 3D gallery <span aria-hidden="true">↗</span></span></span></button>
@@ -529,6 +529,116 @@
     "hd": "tactum/DSC-7199/",
     "catalogueHalfTurn": true,
     "reliefRevision": "relief-v2/DSC-7199.png"
+  },
+  {
+    "id": "DSC-7200",
+    "title": "DSC-7200",
+    "room": null,
+    "canvas": [
+      0.9784291666666667,
+      1.27
+    ],
+    "frame": [
+      1.038429,
+      1.33
+    ],
+    "provisional": true,
+    "photo": "catalogue/DSC-7200/photo.webp",
+    "thumbnail": "catalogue/DSC-7200/miniature.webp",
+    "viewer": "viewers/DSC-7200/demo/",
+    "description": "A pale fold of paint catches the light against the blue portrait.",
+    "details": [
+      "Relief estimated from 16 overlapping regions of the source photograph.",
+      "The narrow white fold ends against the darker strand."
+    ]
+  },
+  {
+    "id": "DSC-7203",
+    "title": "DSC-7203",
+    "room": null,
+    "canvas": [
+      1.0112375,
+      1.27
+    ],
+    "frame": [
+      1.071238,
+      1.33
+    ],
+    "provisional": true,
+    "photo": "catalogue/DSC-7203/photo.webp",
+    "thumbnail": "catalogue/DSC-7203/miniature.webp",
+    "viewer": "viewers/DSC-7203/demo/",
+    "description": "A pale sweep of paint curls back over the red ground.",
+    "details": [
+      "Relief estimated from 16 overlapping regions of the source photograph.",
+      "The upper edge of the pale sweep forms a lip across the red stroke."
+    ]
+  },
+  {
+    "id": "DSC-7204",
+    "title": "DSC-7204",
+    "room": null,
+    "canvas": [
+      1.0112375,
+      1.27
+    ],
+    "frame": [
+      1.071238,
+      1.33
+    ],
+    "provisional": true,
+    "photo": "catalogue/DSC-7204/photo.webp",
+    "thumbnail": "catalogue/DSC-7204/miniature.webp",
+    "viewer": "viewers/DSC-7204/demo/",
+    "description": "A pale ridge stands out against the dark blue paint.",
+    "details": [
+      "Relief estimated from 16 overlapping regions of the source photograph.",
+      "A horizontal pale shelf crosses the darker ground and has a shaded underside."
+    ]
+  },
+  {
+    "id": "DSC-7206",
+    "title": "DSC-7206",
+    "room": null,
+    "canvas": [
+      1.0260541666666667,
+      1.27
+    ],
+    "frame": [
+      1.086054,
+      1.33
+    ],
+    "provisional": true,
+    "photo": "catalogue/DSC-7206/photo.webp",
+    "thumbnail": "catalogue/DSC-7206/miniature.webp",
+    "viewer": "viewers/DSC-7206/demo/",
+    "description": "A pale curl and a small yellow deposit rise from the surface of the portrait.",
+    "details": [
+      "Relief estimated from 16 overlapping regions of the source photograph.",
+      "A pale curled tip protrudes over dark pigment."
+    ]
+  },
+  {
+    "id": "DSC-7207",
+    "title": "DSC-7207",
+    "room": null,
+    "canvas": [
+      1.0175875,
+      1.27
+    ],
+    "frame": [
+      1.077588,
+      1.33
+    ],
+    "provisional": true,
+    "photo": "catalogue/DSC-7207/photo.webp",
+    "thumbnail": "catalogue/DSC-7207/miniature.webp",
+    "viewer": "viewers/DSC-7207/demo/",
+    "description": "Folded strokes around the neck catch the light on the winged figure.",
+    "details": [
+      "Relief estimated from 16 overlapping regions of the source photograph.",
+      "A pale deposit curls across the pink underlayer."
+    ]
   }
 ]
 </script><script src="accueil.js"></script></body></html>
