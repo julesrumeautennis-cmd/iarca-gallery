@@ -4,7 +4,7 @@
 
 The Collection contains 23 paintings. Choose a painting for a full-screen photograph, a confirmed canvas size in inches when available, and a link to the artist’s listing when identified. [Artwork sources](artwork-provenance.md) explains each match.
 
-**View in 3D** opens the same viewer from a room or the Collection. **Details** moves toward a selected passage and turns the view to show raised paint. **Stop** interrupts the movement. **Next detail** visits the second passage. **Reset** returns to the whole painting. Visitors who prefer reduced motion go straight to each view.
+**View in 3D** opens the same viewer from a room or the Collection. **Details** moves toward a selected passage and turns the view to show raised paint. **Stop** interrupts the movement. **Next detail** visits the second passage. **Tilt** turns the painting to an oblique view and lets you drag to change the angle even while zoomed in. Press it again to return to a straight view. **Full view** fits the entire frame on screen. Visitors who prefer reduced motion go straight to each view.
 
 Choose **Start the tour** for eight paintings in Chelsea followed by thirteen in Sara Hildén. Use **Previous** and **Next** to travel in either direction. **Back** restores the current stop. **Exit tour** leaves you free to walk. **Help** explains the controls.
 
@@ -13,6 +13,10 @@ Choose **Start the tour** for eight paintings in Chelsea followed by thirteen in
 The [Chelsea room](https://iarca.vercel.app/#chelsea) has a 6.86 m ceiling, a continuous east wall and an eight-pane skylight. The [Sara Hildén room](https://iarca.vercel.app/#sara) has a 6.35 m ceiling with two skylights, one in the middle and one above the pendant. Eight exposed beams cross each opening, 62 cm below the glass. Their shadows fall across the stone floor, where the sky reflection shifts as visitors move.
 
 The 21 room models have slim black frames. The original studio files stay separate. The [surface review](relief-review/2026-12-16/Review.md) covers the 23 reconstructions and the [comparison for Very Far](relief-review/2026-12-16/Very%20Far%20-%20opposed%20lighting.jpg) shows the revised profile. Heights are estimated from photographs.
+
+## Close-ups
+
+The same slim black frame surrounds the digital painting in both room and close-up views. A small colour and height atlas in motion/ holds the overview and both inspection regions. The camera travels on a continuous displaced surface while the original zoom bundle streams in the background. Once the camera arrives the viewer switches to the complete group of detailed tiles. The original colour and depth PNGs refine that area at rest. [Open Very Far directly](https://iarca.vercel.app/#artwork/DSC-7207/3d).
 
 ## Local installation
 
@@ -32,5 +36,6 @@ node tests/verifier-guide.cjs http://localhost:8000/
 node tests/verifier-chargement.cjs http://localhost:8000/
 node tests/verifier-tour.cjs http://localhost:8000/
 node tests/verifier-ouverture.cjs http://localhost:8000/
+node tests/verifier-inclinaison.cjs http://localhost:8000/
 node tests/verifier-details.cjs http://localhost:8000/ --all
 ```

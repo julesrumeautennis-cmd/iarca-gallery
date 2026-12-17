@@ -236,61 +236,77 @@ html:has(:is(#work-dialog,#collection-preview)[open]){overflow:hidden}
 }
 @keyframes label-in{from{transform:translateY(9px);opacity:.55}}
 @keyframes turn-cube{0%,65%,100%{transform:none}30%{transform:perspective(90px) rotateY(46deg) rotate(-9deg) scale(1.11)}}
-@keyframes invite-view{35%{box-shadow:0 6px 15px #79291335;transform:translateY(-2px);background:#9b3a28}}
-@media(max-width:760px) and (orientation:portrait),(max-width:459px){
- .card-body{grid-template-columns:100%;grid-template-rows:minmax(220px,1fr) auto;min-height:100%;height:100%}
- .photo-pane{min-height:220px}
- .photo-pane img{padding:calc(var(--safe-top) + var(--back-size,48px) + 9px) 20px 18px}
- .card-text{padding:22px 20px max(env(safe-area-inset-bottom),15px);text-align:center;align-items:center}
- #card-title{font-size:clamp(32px,8.5vw,47px);line-height:1.08}
- #card-canvas{margin-top:7px;font-size:17px}
- #card-view{margin-top:19px;width:min(100%,320px);min-height:54px}
- #card-source{margin-top:4px}
- .page-back{left:max(12px,env(safe-area-inset-left));min-height:46px;font-size:16px}
+@keyframes invite-view{35%{box-shadow:0 6px 15px #79291335;background:#9b3a28}}
+/* On phones the caption belongs to the image. Both navigation links share
+   the top row, leaving a single lower edge for the title and primary action. */
+@media(max-width:760px) and (orientation:portrait),(max-width:459px),(max-height:560px){
+ #work-dialog{background:var(--studio)}
+ .page-back{top:max(7px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));font-size:16px;min-height:44px;gap:7px;padding:9px 11px}
+ #card-close{background:transparent;box-shadow:none;min-width:44px;line-height:1.15;padding-block:3px}
+ #card-close span{white-space:nowrap}
+ #card-source{line-height:1.15}
+ .card-body{height:100%;min-height:0;grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;gap:0;padding:max(calc(env(safe-area-inset-top) + 54px),63px) max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ .photo-pane{display:grid;place-items:center;min-height:0;min-width:0}
+ .photo-pane img{height:auto;width:auto;max-height:100%;max-width:100%;inset:0;margin:auto;padding:0;outline:1.5px solid #262522;outline-offset:0;box-shadow:0 3px 9px #30271d20}
+ .card-text{align-items:center;text-align:center;padding:clamp(12px,2.6dvh,26px) 4px 0}
+ #card-title{font-size:clamp(26px,7.6vw,39px);line-height:1.08;letter-spacing:-.033em}
+ #card-canvas{margin-top:5px;font-size:16px}
+ #card-view{margin-top:clamp(12px,2dvh,18px);width:min(100%,295px);min-height:50px;font-size:17px;padding:12px 20px}
+ #card-source{position:absolute;right:max(16px,env(safe-area-inset-right));top:max(7px,env(safe-area-inset-top));font-size:15px;min-height:44px;gap:5px;margin:0;text-underline-offset:4px}
+ #card-source svg{width:16px;height:16px;flex:none}
+ #work-dialog[open] .card-text{animation:none}
 }
-@media(max-height:560px) and (min-width:460px){
- .card-body{grid-template-columns:53% 47%;grid-template-rows:auto;height:auto}
- .card-text{padding:22px 20px}
- #card-title{font-size:clamp(28px,4vw,40px)}
- #card-canvas{margin-top:8px;font-size:17px}
- #card-view{margin-top:16px;min-height:48px;padding:11px 17px;min-width:0;font-size:17px}
- #card-source{margin-top:2px}
- .photo-pane img{padding:calc(var(--safe-top) + var(--back-size,48px) + 8px) 15px 15px}
- .page-back{padding:10px 13px;min-height:44px;left:max(12px,env(safe-area-inset-left));font-size:16px}
+@media(max-height:560px) and (orientation:landscape){
+ .card-body{grid-template-columns:minmax(0,1.35fr) minmax(192px,1fr);grid-template-rows:100%;column-gap:12px;padding-top:max(54px,calc(env(safe-area-inset-top) + 47px));padding-bottom:max(9px,env(safe-area-inset-bottom))}
+ .card-text{padding:0 6px 0 0}
+ #card-title{font-size:clamp(23px,4.2vw,35px)}
+ #card-view{margin-top:14px;min-height:46px;min-width:0;width:min(210px,100%);padding:11px 12px}
 }
 #collection-preview{background:var(--studio);overflow:hidden}
 #collection-preview canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
 #collection-preview canvas:active{cursor:grabbing}
-.preview-cover{pointer-events:none;inset:0;width:100%;height:100%;padding:var(--art-pad,80px) 5vw;transition:opacity .24s ease-out;background:var(--studio)}
-#collection-preview:not([data-opening]) .preview-cover{opacity:0}
-#collection-preview [data-inspection]{position:absolute;bottom:max(18px,calc(env(safe-area-inset-bottom) + 8px));left:50%;transform:translateX(-50%);display:flex;gap:2px;align-items:center;border-radius:36px;width:max-content;max-width:calc(100vw - 14px);justify-content:center;flex-wrap:wrap;background:var(--surface);padding:5px;box-shadow:0 4px 20px #24190e21}
-[data-inspection] button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-width:48px;min-height:48px;padding:0 12px;font-size:17px;font-weight:500;border-radius:30px;white-space:nowrap}
-[data-inspection] button:hover{background:#eae8e2}
-[data-inspection] button:disabled{cursor:default;opacity:.4}
-#detail-view{padding-inline:20px;margin-inline:5px;background:var(--accent);color:white}
-#reset-view{padding-right:17px}
+.preview-cover{pointer-events:none;inset:70px 0 82px;margin:auto;width:auto;height:auto;max-width:calc(100% - clamp(24px,5.4vw,76px));max-height:calc(100% - 152px);outline:2px solid #22211e}
+@media(orientation:landscape) and (max-height:570px){.preview-cover{inset:13px 0 64px;max-height:calc(100% - 77px)}}
+#collection-preview:not([data-opening]) .preview-cover{visibility:hidden;opacity:0}
+#collection-preview [data-inspection]{position:absolute;bottom:max(17px,calc(env(safe-area-inset-bottom) + 6px));left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:2px;width:max-content;max-width:calc(100% - 12px);padding:5px;background:var(--surface);border-radius:36px;box-shadow:0 4px 20px #24190e20}
+[data-inspection] button{display:inline-flex;align-items:center;justify-content:center;min-width:46px;min-height:46px;gap:7px;padding:0 12px;font-size:16px;font-weight:500;line-height:1.15;border-radius:28px;white-space:nowrap;transition:background-color .18s,color .18s}
+[data-inspection] button:disabled{cursor:default;opacity:1;color:#737369}
+[data-inspection] button svg{flex:none}
+@media(hover:hover){[data-inspection] button:enabled:hover{background:#eae8e2}}
+#detail-view{padding-inline:18px;margin-inline:4px;background:var(--accent);color:white;min-width:130px}
+#detail-view:hover{background:var(--accent-hover)}
+#tilt-view[aria-pressed=true]{background:#34342f;color:white}
+#reset-view{padding-right:16px}
 .transfer{position:absolute;top:0;left:0;right:0;height:4px;overflow:hidden;pointer-events:none;background:#d8d3ca}
 .transfer span{display:block;width:100%;height:100%;background:var(--accent);transform-origin:left;transform:scaleX(var(--done,0));transition:transform .16s ease-out}
 .transfer:not([aria-valuenow]) span{transform:scaleX(.15);animation:prepare 1.4s infinite alternate ease-in-out}
 @keyframes prepare{from{transform:translateX(-20%) scaleX(.24)}to{transform:translateX(94%) scaleX(.24)}}
 .viewer-error{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:14px;justify-content:center;align-items:center;flex-wrap:wrap;background:var(--surface);padding:14px 20px;width:max-content;max-width:calc(100% - 26px);box-shadow:var(--float);font-size:16px;border-radius:14px}
 .viewer-error button{background:var(--ink);color:white;padding:11px 22px;border-radius:32px}
-@media(max-width:510px){#reset-view span{display:none}#reset-view{padding:0 13px}#detail-view{padding-inline:16px;margin-inline:2px}}
-@media(max-width:345px){#detail-view svg{display:none}[data-inspection] button{min-width:44px;padding:0 8px}#detail-view{padding-inline:12px}}
 @media(min-width:800px){.visit-top button,.visit-menu summary,#tour-step,#tour-prev,#tour-view{font-size:16px;min-height:48px}.visit-cue,.visit-tip,.view-label{font-size:15px}}
-@media(max-height:450px){#collection-preview [data-inspection]{bottom:9px;padding:3px}[data-inspection] button{min-height:44px}.preview-back{top:9px}}
-
-
-@media(max-width:520px){
- [data-inspection]{border-radius:25px}
- #detail-view{max-width:100%;white-space:normal;line-height:1.2}
+@media(max-width:600px),(max-height:500px){
+ .preview-back{padding:9px 14px 9px 11px;top:max(9px,env(safe-area-inset-top));left:max(11px,env(safe-area-inset-left));gap:6px;min-height:44px;font-size:16px}
+ #collection-preview [data-inspection]{bottom:max(9px,calc(env(safe-area-inset-bottom) + 4px));padding:4px;gap:2px 0;max-width:calc(100% - 10px);flex-wrap:wrap;border-radius:26px}
+ [data-inspection] button{flex-shrink:0;font-size:15px;min-height:44px;min-width:44px;padding:0 10px;gap:4px}
+ #detail-view{margin-inline:2px;min-width:104px;padding-inline:10px}
+ #tilt-view{min-width:54px}
+ #reset-view{padding:0 12px 0 9px}
+ #reset-view svg,#detail-view svg{display:none}
  .hero-cta{padding-inline:16px;gap:10px}
 }
-@media(max-width:350px){#detail-view{margin-inline:0}}
-@media(max-height:400px){.card-text{padding:14px}}
-@media(max-height:400px) and (min-width:460px) and (max-width:550px){
- #card-title{font-size:25px}
- #card-view{padding-inline:13px;gap:9px}
+@media(max-width:400px){
+ #tilt-view svg{display:none}
+ #detail-view{min-width:97px;padding-inline:8px}
+ #tilt-view{min-width:48px;padding-inline:8px}
+ #reset-view{padding:0 10px 0 6px}
+}
+@media(max-width:350px){
+ [data-inspection] button{font-size:14px;padding:0 6px}
+ #detail-view{min-width:84px;margin-inline:0}
+ #tilt-view{min-width:44px;padding-inline:5px}
+ #reset-view{padding-inline:5px 9px}
+ #card-source{font-size:14px;right:12px}
+ #card-close{font-size:15px}
 }
 
 </style></head>
@@ -341,7 +357,7 @@ html:has(:is(#work-dialog,#collection-preview)[open]){overflow:hidden}
 </dialog>
 <dialog id="collection-preview" aria-labelledby="preview-title">
   <h2 id="preview-title" class="sr-only"></h2>
-  <canvas tabindex="0" aria-label="Rotate the painting by dragging. Scroll or pinch to zoom. Use the arrow keys to turn and plus or minus to zoom."></canvas>
+  <canvas tabindex="0" aria-label="Drag to turn. Pinch or scroll to zoom. When zoomed in, drag to move or choose Tilt to turn. Arrow keys turn the painting. Home restores the full view."></canvas>
   <img class="preview-cover" alt="" aria-hidden="true">
   <button class="page-back preview-back"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>Back</span></button>
   <div class="transfer" role="progressbar" aria-label="Downloading painting details" aria-valuemin="0" aria-valuemax="100" hidden><span></span></div>
@@ -350,7 +366,8 @@ html:has(:is(#work-dialog,#collection-preview)[open]){overflow:hidden}
     <button data-zoom="0.72" aria-label="Zoom out"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/></svg></button>
     <button data-zoom="1.4" aria-label="Zoom in"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg></button>
     <button id="detail-view" aria-pressed="false"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3H4v5m11-5h5v5M4 16v5h5m11-5v5h-5M9 12h6M12 9v6"/></svg><span>Details</span></button>
-    <button id="reset-view" aria-label="Reset view" title="Reset view"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg><span>Reset</span></button>
+    <button id="tilt-view" aria-pressed="false" title="Tilt the painting and drag to turn it"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="m5 6 13-3v18L5 18zM2 9v6"/></svg><span>Tilt</span></button>
+    <button id="reset-view" title="Full view (Home)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="13" rx="1"/></svg><span>Full view</span></button>
   </div>
 </dialog>
 <dialog id="visit-guide" aria-labelledby="guide-title">

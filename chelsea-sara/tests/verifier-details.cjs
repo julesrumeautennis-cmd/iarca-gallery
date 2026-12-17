@@ -36,6 +36,8 @@ if(target)fs.mkdirSync(target,{recursive:true});
     await page.click('#card-view');
     await controls.waitFor({state:'visible',timeout:30000});
     const interactive=Date.now()-start;
+    assert.equal(await page.innerText('#reset-view'),'Full view');
+    assert.equal(await page.innerText('#tilt-view'),'Tilt');
     assert.equal(await page.locator('iframe,[data-handlamp],[data-power]').count(),0);
     await page.waitForSelector('[data-inspection][data-settled=true]');
     await shot('front');
@@ -65,7 +67,7 @@ if(target)fs.mkdirSync(target,{recursive:true});
     assert.equal(await page.innerText('#card-title'),work.title);
     await page.click('#card-close');await page.waitForSelector('#work-dialog',{state:'hidden'});
     assert.deepEqual(errors,[]);
-    console.log(id,interactive+' ms to controls, both details, native colour and depth, reset and return passed.');
+    console.log(id,interactive+' ms to controls, both details, native colour and depth, full view and return passed.');
   }
   console.log('Verified',list.length,'artworks.');
  }finally{await browser.close();}
