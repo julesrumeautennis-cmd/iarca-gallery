@@ -1,7 +1,8 @@
 // Run against a served gallery, e.g. node tests/verifier-tour.cjs http://localhost:8000/
 const assert = require('node:assert/strict');
+const path = require('node:path');
 const {chromium} = require('playwright');
-const works = require('../catalogue.json').filter(work => work.room);
+const {works} = {works:require('../catalogue.json').filter(work=>work.room)};
 
 async function check() {
   const target = process.argv[2];
@@ -64,22 +65,19 @@ async function check() {
       await scene.click();
       await page.locator('#work-dialog').waitFor({state:'visible'});
       assert.equal(await page.locator('#card-title').innerText(), state.title);
-      assert.equal(await page.innerText('#card-artist'),'Costel Iarca');
-      assert.match(await page.innerText('#card-published'),/Dec 11, 2026/);
+      assert.equal(await page.locator('#card-artist,#card-published,#card-frame').count(),0);
       const id = await page.evaluate(title => window.iarcaCatalogue.find(entry => entry.title === title).id, state.title);
       assert.equal(works.find(work => work.id === id).room, room);
       assert(!seen.has(id), 'Repeated stop: ' + id);
       seen.add(id);
       if (position === 0) {
         await page.click('#card-view');
-        await page.locator('#leave').waitFor({state:'visible', timeout:90000});
-        assert.equal(await step.isVisible(), false);
-        assert(await page.locator('#art-tip').isVisible());
-        await page.click('#art-help');
-        assert.match(await page.innerText('#visit-guide'),/Move the light/);
-        await page.keyboard.press('Escape');
-        assert(await page.locator('#leave').isVisible());
-        await page.click('#leave');
+        await page.waitForSelector('#collection-preview [data-inspection]:visible',{timeout:60000});
+        assert.equal(await page.locator('iframe,[data-handlamp],[data-power]').count(),0);
+        await page.click('.preview-back');
+        await page.waitForSelector('#collection-preview',{state:'hidden'});
+        await page.click('#card-close');
+        await page.waitForSelector('#work-dialog',{state:'hidden'});
         await step.waitFor({state:'visible'});
         assert.deepEqual(await page.evaluate(() => info().position), state.eye);
         assert.equal(await step.innerText(), 'Next');

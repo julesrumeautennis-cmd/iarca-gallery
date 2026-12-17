@@ -1,0 +1,28 @@
+{
+  "Pot Study B": [
+    {
+      "location": "Green loop",
+      "uv": [
+        0.6239583333333333,
+        0.6433333333333333
+      ],
+      "width_mm": 58,
+      "original_D_peak_mm": 2.3627,
+      "changed_grid_samples": 0
+    },
+    {
+      "location": "Dark pin",
+      "uv": [
+        0.09895833333333333,
+        0.7825
+      ],
+      "width_mm": 58,
+      "original_D_peak_mm": 2.4287,
+      "changed_grid_samples": 0
+    }
+  ],
+  "DSC-7047": {
+    "rim_samples": 112352,
+    "changed_rim_samples": 0
+  }
+}

@@ -69,6 +69,6 @@ const layout={works:require('../catalogue.json').filter(work=>work.room)};
   assert(await page.locator('#ref').isVisible());
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({target,works:layout.works.length,inside,blockedAt:wall,passed:['18 slim frames','both passage directions','solid wall','portrait comparison','mobile','direct entry']}));
+  console.log(JSON.stringify({target,works:layout.works.length,inside,blockedAt:wall,passed:[layout.works.length+' slim frames','both passage directions','solid wall','portrait comparison','mobile','direct entry']}));
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});

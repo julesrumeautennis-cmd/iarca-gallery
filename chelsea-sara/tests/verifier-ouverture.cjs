@@ -1,166 +1,118 @@
-// node tests/verifier-ouverture.cjs http://localhost:8967/ [--viewers | --viewer=DSC-7200]
-// Serve the site and its local artwork assets. Only the optional checks need restored demos.
+// node tests/verifier-ouverture.cjs http://127.0.0.1:8919/
+// Serve the built catalogue with its zoom bundle and the native Night-In-Haven tiles.
 const assert = require('node:assert/strict');
+const path = require('node:path');
 const {chromium} = require('playwright');
-const [target, ...options] = process.argv.slice(2);
+const target = process.argv[2] || 'http://127.0.0.1:8919/';
 const work = 'Night-In-Haven';
-const nativeTile = /\/(albedo|D)\/\d+\/\d+\/\d+\.png(?:\?.*)?$/;
+const packURL = '**/zoom/' + work + '.bin';
+const nativeTile = /\/Night-In-Haven\/(albedo|D)\/(\d+)\/\d+\/\d+\.png(?:\?.*)?$/;
 const preview = '#collection-preview';
 
-async function checkEmbedded(page) {
-  const frame = await page.locator(preview + ' iframe').elementHandle();
-  const child = await frame.contentFrame();
-  const readyAtLevel = minimum => {
-    const terrain = window.__tactum?.terrain;
-    if (!terrain?.pool.size || terrain.tilesInFlight) return false;
-    const tiles = [...terrain.pool.values()];
-    return tiles.every(tile => tile.ready && !tile.failed && tile.mesh.visible) &&
-      tiles.some(tile => tile.node.level >= minimum);
-  };
-  assert(await child.evaluate(readyAtLevel, 0), 'Embedded painting revealed incomplete');
-  await page.context().setOffline(true);
-  const level = await child.evaluate(() => {
-    const overview = Math.max(...[...window.__tactum.terrain.pool.values()].map(tile => tile.node.level));
-    window.rg.focus(0); // First detail in the viewer's own selector.
-    return overview;
-  });
-  await child.waitForFunction(readyAtLevel, level + 1);
-  await page.context().setOffline(false);
+async function back(page, title) {
+  await page.locator(preview + ' .preview-back').click();
+  await page.locator(preview).waitFor({state:'hidden'});
+  await page.locator('#work-dialog[open]').waitFor();
+  assert.equal(await page.locator('#card-title').textContent(), title);
+  assert.deepEqual(await page.evaluate(() => [history.state.artwork,history.state.view]), [work,'photo']);
 }
 
-async function checkOfflineZoom(page, host, metadata, level) {
-  // A post-reveal disconnect blocks every native refinement request.
-  // Require a higher level and an empty status so a GLB fallback cannot pass.
-  const {maxLevel} = await metadata.json();
-  assert(maxLevel > level, 'This viewport must leave finer detail to zoom into');
-  await page.context().setOffline(true);
-  await page.locator(host + ' [data-zoom="1.3"]').evaluate(button => {
-    for (let i=0; i<10; i++) button.click();
-  });
-  await page.waitForFunction(({host,maxLevel}) => {
-    const panel = document.querySelector(host + ' [data-inspection]');
-    return Number(panel.dataset.hdLevel) === maxLevel && !panel.querySelector('[role=status]').textContent;
-  }, {host,maxLevel});
-  await page.context().setOffline(false);
+async function settled(page, level = null) {
+  await page.waitForFunction(expected => {
+    const controls = document.querySelector('#collection-preview [data-inspection]');
+    return !controls.hidden && controls.dataset.settled === 'true'
+      && (expected === null || Number(controls.dataset.hdLevel) === expected)
+      && controls.querySelector('#detail-view').getAttribute('aria-pressed') === 'false';
+  }, level);
+  assert.equal(await page.locator(preview + ' .viewer-error').isVisible(), false);
 }
 
-async function check(browser, mode, id = work) {
-  const gallery = mode === 'gallery', cancel = mode === 'cancel', iframe = mode === 'iframe';
-  const page = await browser.newPage({
-    viewport: cancel ? {width:390, height:844} : {width:1000, height:720},
-    reducedMotion: cancel ? 'reduce' : 'no-preference'
-  });
-  const host = gallery ? '#stage' : preview;
-  const layer = page.locator(host + ' .art-opening');
-  const errors = [], channels = new Set();
-  let held, requested = 0, bundle, complete = false, metadata;
+async function check(browser, mode) {
+  // New contexts and request interception keep the three network scenarios independent.
+  const page = await browser.newPage({viewport:{width:900,height:700},reducedMotion:'reduce'});
+  const errors = [], originals = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('response', response => {
-    if (response.url().endsWith('/metadata.json')) metadata = response;
-    if (response.url().includes('/zoom/' + id + '.bin')) bundle = response;
+    const tile = response.url().match(nativeTile);
+    if (tile && response.ok()) originals.push({channel:tile[1],level:Number(tile[2])});
   });
-  page.on('requestfinished', request => {
-    const url = request.url(), tile = url.match(nativeTile);
-    if (tile) channels.add(tile[1]);
-    if (url.includes('/zoom/' + id + '.bin')) complete = true;
-  });
-  // Concurrent room downloads are unrelated to this check. Leave them pending until page.close().
-  await page.route(/\/(?:zoom|oeuvres)\/[^/]+\.glb$/, route => {
-    if (route.request().url().endsWith('/' + id + '.glb') && !cancel) return route.continue();
-  });
-  await page.route('**/zoom/' + id + '.bin', route => {
-    requested++;
-    if (cancel) { held = route; return; }
-    if (mode === 'fallback') return route.fulfill({status:503, body:'Unavailable'});
-    return route.continue();
+  const channels = level => [...new Set(originals.filter(t => t.level === level).map(t => t.channel))].sort();
+  const viewer = page.locator(preview);
+  const meter = viewer.locator('.transfer');
+  const controls = viewer.locator('[data-inspection]');
+  let held;
+  await page.route(packURL, route => {
+    held = route;
+    if (mode === 'fallback') return route.fulfill({status:503,body:'Bundle unavailable'});
+    // Intentionally keep the actual fetch pending until we release it or the user exits.
   });
   try {
     await page.goto(target, {waitUntil:'domcontentloaded'});
-    if (gallery) {
-      await page.click('#enter-gallery');
-      await page.click('#tour-step');
-      await page.waitForFunction(() => document.querySelector('#tour-step').innerText === 'Next');
-      await page.click('#scene');
-    } else {
-      await page.locator('[data-work="' + id + '"]').click();
-    }
-    const title = await page.locator('#card-title').innerText();
-    const start = Date.now();
-    // Observe the actual opening state before a locally cached asset can finish.
-    await Promise.all([layer.waitFor({state:'visible'}), page.click('#card-view')]);
-    assert.equal(await page.locator(host).getAttribute('aria-busy'), 'true');
-    const animation = await layer.locator('.opening-track').evaluate(el => getComputedStyle(el, '::after').animationName);
-    assert.equal(animation === 'none', cancel, 'Loading motion must follow the device setting');
-    if (cancel) {
-      assert(held, 'Expected a pending artwork bundle');
-      const aborted = page.waitForEvent('requestfailed', {
-        predicate: request => request === held.request(), timeout:5000
-      });
-      await page.click(preview + ' .preview-back');
-      await page.waitForSelector('#work-dialog[open]');
-      await held.fulfill({status:503, body:'Delayed response'});
+    const metadata = await page.request.get(new URL('tactum/' + work + '/metadata.json', page.url()).href);
+    assert(metadata.ok(), 'Serve the native painting metadata alongside the catalogue');
+    const {maxLevel} = await metadata.json();
+    const packRequest = page.waitForRequest(packURL);
+    await page.locator('[data-work="' + work + '"]').click();
+    const title = await page.locator('#card-title').textContent();
+    await page.locator('#card-view').click();
+    await viewer.waitFor();
+    const request = await packRequest;
+    if (mode === 'cancel') {
+      await meter.waitFor();
+      const aborted = page.waitForEvent('requestfailed',{predicate:r => r === request,timeout:10000});
+      await back(page, title);
+      // Deliver a late response to unblock CDP. Only the application may abort the request.
+      await held.fulfill({status:503,body:'Late response'});
       assert.match((await aborted).failure().errorText, /ABORTED/);
-      assert.equal(await layer.count(), 0);
-      assert.equal(await page.locator(host).getAttribute('aria-busy'), null);
-      assert.equal(await page.locator(host).isVisible(), false);
-      console.log('Back cancelled the pending download with reduced motion enabled.');
+      console.log('PASS  Back aborted the in-flight bundle and restored the same painting card.');
+      return;
+    }
+
+    await controls.waitFor();
+    await settled(page);
+    const overview = Number(await controls.getAttribute('data-hd-level'));
+    assert(overview > 0 && overview < maxLevel);
+    assert.deepEqual(channels(overview), ['D','albedo'], 'Opening needs both original painting channels');
+    assert.equal(await viewer.getAttribute('aria-busy'), null);
+    assert.equal(await viewer.locator('iframe').count(), 0);
+    if (mode === 'offline') {
+      assert.equal(await meter.isVisible(), true, 'The painting must be usable during the transfer');
+      const completed = page.waitForResponse(packURL);
+      await held.continue();
+      const response = await completed;
+      assert(response.ok(), 'Missing zoom bundle');
+      assert.equal(await response.finished(), null);
     } else {
-      await layer.waitFor({state:'detached', timeout:25000});
-      const elapsed = Date.now() - start;
-      assert.equal(await page.locator(host).getAttribute('aria-busy'), null);
-      assert(requested > 0, 'Missing bundle request for ' + id);
-      if (mode !== 'fallback') assert(complete && bundle?.ok(), 'Bundle did not finish before reveal on the test server');
-      if (iframe) {
-        await checkEmbedded(page);
-      } else {
-        const panel = page.locator(host + ' [data-inspection]');
-        await panel.waitFor({state:'visible'});
-        const level = Number(await panel.getAttribute('data-hd-level'));
-        assert(level > 0, 'HD view missing at reveal');
-        assert.equal(await panel.locator('[role=status]').innerText(), '');
-        if (mode === 'fallback') {
-          assert.equal(bundle.status(), 503);
-          assert.deepEqual([...channels].sort(), ['D','albedo'], 'Expected both native channels');
-        } else {
-          await checkOfflineZoom(page, host, metadata, level);
-        }
-      }
-      console.log(mode, id, 'revealed in', elapsed, 'ms');
-      if (gallery) {
-        await page.click('#leave');
-        await page.waitForSelector('#tour-step');
-        assert.equal(await page.innerText('#tour-step'), 'Next');
-        assert.equal(await page.evaluate(() => info().v), title);
-      } else await page.click(preview + ' .preview-back');
+      assert.equal((await request.response()).status(), 503);
     }
-    if (!gallery) {
-      await page.waitForSelector('#work-dialog[open]');
-      assert.equal(await page.innerText('#card-title'), title);
+    await meter.waitFor({state:'hidden'});
+    assert.deepEqual(channels(maxLevel), [], 'Fine tiles should be cold before the guided close-up');
+    const crop = {clip:{x:330,y:230,width:240,height:240}};
+    const before = await page.screenshot(crop);
+    if (mode === 'offline') await page.context().setOffline(true);
+    await controls.locator('#detail-view').click();
+    await settled(page, maxLevel);
+    assert(!(await page.screenshot(crop)).equals(before), 'Details must change the displayed canvas');
+    if (mode === 'offline') {
+      assert.deepEqual(channels(maxLevel), [], 'Offline details must come from the downloaded bundle');
+      await page.context().setOffline(false);
+      console.log('PASS  Native controls appeared before bundle release. Offline Details reached level ' + maxLevel + '.');
+    } else {
+      assert.deepEqual(channels(maxLevel), ['D','albedo'], 'Both native channels must survive bundle failure');
+      console.log('PASS  After HTTP 503, native colour and depth reached level ' + maxLevel + '.');
     }
-    assert.deepEqual(errors, []);
+    await back(page, title);
   } finally {
     await page.close();
+    assert.deepEqual(errors, [], 'Unexpected browser errors during ' + mode);
   }
 }
 
-async function run() {
-  assert(target, 'Pass the local or deployed gallery URL.');
-  const browser = await chromium.launch({channel:'chrome', args:['--enable-unsafe-swiftshader']});
+(async () => {
+  const browser = await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
   try {
-    for (const mode of ['cancel','collection','fallback','gallery']) await check(browser, mode);
-    if (options.length) {
-      const response = await fetch(new URL('catalogue.json', target));
-      const demos = (await response.json()).filter(entry => entry.viewer).map(entry => entry.id);
-      const selected = options.includes('--viewers') ? demos : options.map(option => option.replace(/^--viewer=/,''));
-      assert(selected.length > 0, 'No embedded viewers in catalogue');
-      for (const id of selected) {
-        assert(demos.includes(id), 'Unknown embedded viewer: ' + id);
-        await check(browser, 'iframe', id);
-      }
-    }
-    console.log('Artwork opening checks passed.');
+    for (const mode of ['cancel','offline','fallback']) await check(browser, mode);
   } finally {
     await browser.close();
   }
-}
-run().catch(error => {console.error(error); process.exitCode = 1;});
+})().catch(error => {console.error(error);process.exitCode=1;});

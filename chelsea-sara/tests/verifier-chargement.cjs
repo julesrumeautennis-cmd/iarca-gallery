@@ -3,9 +3,9 @@ const path = require('node:path');
 const {chromium} = require('playwright');
 const url=process.argv[2];
 assert(url,'Pass a gallery URL to the loading test.');
-const total = 18;
+const total = require('../catalogue.json').filter(work=>work.room).length;
 const errors = [];
-const frames = /\/(?:zoom|oeuvres)\/([^/]+)\.glb(?:\?.*)?$/;
+const frames = /\/(?:room|zoom|oeuvres)\/([^/]+)\.glb(?:\?.*)?$/;
 const state = async page => page.locator('#gallery-progress').evaluate(bar => ({
   hidden: bar.hidden, value: Number(bar.getAttribute('aria-valuenow')),
   min: bar.getAttribute('aria-valuemin'), max: bar.getAttribute('aria-valuemax'),
@@ -37,7 +37,7 @@ async function setup(browser, touch=false) {
     new MutationObserver(()=>{
       if(loading.textContent)window.oldMessages.push(loading.textContent);
       if(!bar.hidden)window.progressEvents.push(Number(bar.getAttribute('aria-valuenow')));
-      if(bar.getAttribute('aria-valuenow')==='18'){
+      if(bar.getAttribute('aria-valuenow')===bar.getAttribute('aria-valuemax')){
         if(!bar.hidden)window.endShown ??= performance.now();
         else window.endHidden ??= performance.now();
       }
@@ -55,10 +55,10 @@ async function checkLayout(page, label, count, reduced=false) {
   assert.equal(s.min,'0'); assert.equal(s.max,String(total));
   assert.equal(s.value,count); assert.equal(s.installed,count); assert.equal(s.status,'');
   assert.equal(await page.innerText('#gallery-progress [data-loaded]'),String(count));
-  assert.equal(await page.innerText('#gallery-progress [data-total]'),'18');
+  assert.equal(await page.innerText('#gallery-progress [data-total]'),String(total));
   await page.waitForFunction(n=>{
     const track=document.querySelector('.gallery-progress-track'),fill=document.querySelector('.gallery-progress-fill');
-    return Math.abs(fill.getBoundingClientRect().width - track.getBoundingClientRect().width*n/18)<.5;
+    return Math.abs(fill.getBoundingClientRect().width - track.getBoundingClientRect().width*n/Number(document.getElementById('gallery-progress').getAttribute('aria-valuemax')))<.5;
   },count);
   // Wait for Chrome to present the resized WebGL surface before taking a screenshot.
   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))));
@@ -92,16 +92,16 @@ async function waitCount(page, expected){
 async function completed(browser,reduce=false){
   const {page,held,requested}=await setup(browser);
   try{
-    await waitCount(page,16);
-    await checkLayout(page,'desktop-16',16);
+    await waitCount(page,total-2);
+    await checkLayout(page,'desktop-partial',total-2);
     assert.equal(held.size,2);
-    await held.get(17).continue(); await waitCount(page,17);
+    await held.get(total-1).continue(); await waitCount(page,total-1);
     await page.setViewportSize({width:390,height:844});
-    await checkLayout(page,'phone-17',17);
+    await checkLayout(page,'phone-pending',total-1);
     await page.setViewportSize({width:667,height:375});
-    await checkLayout(page,'landscape-17',17);
+    await checkLayout(page,'landscape-pending',total-1);
     if(reduce)await page.emulateMedia({reducedMotion:'reduce'});
-    await held.get(18).continue(); await waitCount(page,18);
+    await held.get(total).continue(); await waitCount(page,total);
     if(reduce)assert.equal(await page.locator('#gallery-progress').evaluate(el=>getComputedStyle(el).opacity),'1');
     await page.waitForFunction(()=>window.ready&&document.getElementById('gallery-progress').hidden);
     const final=await state(page);
@@ -111,16 +111,16 @@ async function completed(browser,reduce=false){
     const log=await page.evaluate(()=>({values:[...new Set(progressEvents)],messages:[...new Set(oldMessages)],terminalMs:Math.round(endHidden-endShown)}));
     console.log('Complete',JSON.stringify({final,log}));
     assert.deepEqual(log.messages,[],'Old loading messages were visible');
-    assert(log.values.includes(16) && log.values.includes(17) && log.values.includes(18));
+    assert(log.values.includes(total-2) && log.values.includes(total-1) && log.values.includes(total));
     assert(log.terminalMs>=(reduce?300:480) && log.terminalMs<1800);
-    assert(log.values.every((v,i,a)=>v>=0 && v<=18 && (!i || v>=a[i-1])));
+    assert(log.values.every((v,i,a)=>v>=0 && v<=total && (!i || v>=a[i-1])));
     await page.click('#browse-works');
     await page.evaluate(()=>{window.progressEvents.length=0;});
     await page.click('#enter-gallery'); await page.waitForSelector('#tour-step');
     await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
     assert.equal((await state(page)).hidden,true);
     assert.deepEqual(await page.evaluate(()=>window.progressEvents),[],'Cached entry showed the bar again');
-    assert.equal(requested.length,18);
+    assert.equal(requested.length,total);
     console.log('Cached re-entry passed without a progress flash or new model requests.');
   }finally{await page.close();}
 }
