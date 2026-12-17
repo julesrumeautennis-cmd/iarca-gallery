@@ -13,7 +13,7 @@ The public collection now includes 23 works. The five collection additions (DSC-
 
 ## Daylight and frames
 
-The [Chelsea room](https://iarca.vercel.app/#chelsea) has a 6.86 m ceiling, a continuous east wall and an eight-pane skylight. The [Sara Hildén room](https://iarca.vercel.app/#sara) has a 6.35 m ceiling with three skylights. The stone floor reflects the view through the roof.
+The [Chelsea room](https://iarca.vercel.app/#chelsea) has a 6.86 m ceiling, a continuous east wall and an eight-pane skylight. The [Sara Hildén room](https://iarca.vercel.app/#sara) has a 6.35 m ceiling with two skylights, one in the middle and one above the pendant. Eight exposed beams cross each opening, 62 cm below the glass. Their shadows fall across the stone floor, where the sky reflection shifts as visitors move.
 
 Both rooms and the Collection viewer display the 18 installed paintings with 6 mm matte black rails. The updated frame dimensions include a 2.5 mm clearance on each side of the canvas. The studio GLBs retain their original mouldings and paint geometry.
 
