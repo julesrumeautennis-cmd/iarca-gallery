@@ -1,6 +1,6 @@
 # Chelsea and Sara Hildén
 
-[Visit the exhibition](https://iarca-chelsea.vercel.app/).
+[Visit the exhibition](https://iarca.vercel.app/).
 
 To run the complete exhibition locally, download `viewer.zip` and all 18 painting ZIPs from the [native preview release](https://github.com/julesrumeautennis-cmd/iarca-gallery/releases/tag/chelsea-sara-native-2026-12-11). Check the downloads against `SHA256SUMS`, then extract all ZIPs into the same empty directory. From that directory run `python3 -m http.server 8000` and open http://localhost:8000 in a WebGL 2 browser. The six historical paintings resolve under `works/<id>/hd/` and the others under `tactum/<id>/`.
 
@@ -10,6 +10,16 @@ For the revised relief, extract the [December 13 update](https://github.com/jule
 
 For the revised relief, extract the [December 13 update](https://github.com/julesrumeautennis-cmd/iarca-gallery/releases/tag/chelsea-sara-full-surface-2026-12-13) over that installation. It includes the 18 revised framed models, registered height corrections and updated viewer. Stored colours and native height pyramids come from the December 11 release.
 The public collection now includes 23 works. The five collection additions (DSC-7200, DSC-7203, DSC-7204, DSC-7206 and DSC-7207) open their native Tactum viewers on the Chelsea site. The walking tour contains 18 installed works.
+
+## Daylight and frames
+
+The [Chelsea room](https://iarca.vercel.app/#chelsea) has a 6.86 m ceiling, a continuous east wall and an eight-pane skylight. The [Sara Hildén room](https://iarca.vercel.app/#sara) has a 6.35 m ceiling with three skylights. The stone floor reflects the view through the roof.
+
+Both rooms and the Collection viewer display the 18 installed paintings with 6 mm matte black rails. The updated frame dimensions include a 2.5 mm clearance on each side of the canvas. The studio GLBs retain their original mouldings and paint geometry.
+
+All five standalone Collection readers include the lighting correction. They share relief samples across tile boundaries and start with projected shadows off. Use **Grazing light** to inspect a ridge from the side. If restoring these viewers from the original December 14 archive, run `python3 zoom/viewer-lighting.py .` once against the unmodified scripts. The script checks all five hashes before writing.
+
+With Playwright and Chrome installed, run `node tests/verifier-salles.cjs https://iarca.vercel.app/` to check mounts and navigation. Run `node tests/verifier-eclairage.cjs https://iarca.vercel.app/` to check the five lighting controls and tile joins.
 
 ## Guided tour and zoom
 
@@ -31,6 +41,6 @@ The [artwork records](artwork-records.json) are included in the browser build. T
 - The available records do not establish the paintings’ creation years or first publication dates. “Undated” means no verified creation date is available. “Added to collection” records the first documented inclusion in this two-room catalogue, on [December 11](https://github.com/julesrumeautennis-cmd/iarca-gallery/commit/9ce8138ed9ef3fe728013378f466457da47c4d75) or [December 14](https://github.com/julesrumeautennis-cmd/iarca-gallery/commit/98e08f09df0a34e8487bc752309c38bde102d639), 2026.
 - Dimensions use width × height. Where a shop listing and the digital installation differ, the card shows the artist’s canvas dimensions separately from the model dimensions. Estimates remain labelled.
 
-With Playwright and Chrome installed, run `node tests/verifier-guide.cjs https://iarca-chelsea.vercel.app/` and `node tests/verifier-tour.cjs https://iarca-chelsea.vercel.app/`. These cover all artwork cards, returning visitors, touch controls, keyboard access, the painting light, the complete tour and reverse travel between the rooms.
+With Playwright and Chrome installed, run `node tests/verifier-guide.cjs https://iarca.vercel.app/` and `node tests/verifier-tour.cjs https://iarca.vercel.app/`. These cover all artwork cards, returning visitors, touch controls, keyboard access, the painting light, the complete tour and reverse travel between the rooms.
 
 [Visitor research and artwork sources](visitor-notes.md)
