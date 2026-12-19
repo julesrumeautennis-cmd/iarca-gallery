@@ -10,4 +10,6 @@ Run these commands from the repository root with Chrome and Playwright 1.65.2 av
 
 The duplicate guard compares all 378 pairs of thumbnails in four orientations. It also checks for repeated identifiers, reused image paths and repeated artist listings among the additions. Run `node --test chelsea-sara/tests/new-distinct.cjs` to exercise the guard with renamed and rotated copies.
 
+On GitHub Actions, the test browser retains the 3D canvas drawing buffer and reads the rendered pixels directly. This avoids stalled compositor screenshots on software rendering. Each frame must show opaque paint in the central 240 × 240 pixels. The two rendered details must differ and both must load the expected highest-resolution tiles. The gallery code and its WebGL settings remain unchanged. The card tests use complete browser screenshots. With `CI` unset the 3D checks also capture the full interface.
+
 The **Iarca collection checks** workflow tests pull requests and pushes. A successful GitHub deployment event or a manual run with the root Vercel URL includes steps 3 and 4. Select the revision being tested when running manually. Production promotion is separate. The workflow has read-only repository access and retains screenshots for seven days. No Vercel tokens or private archive credentials are needed.

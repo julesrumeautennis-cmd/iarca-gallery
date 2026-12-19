@@ -1,7 +1,51 @@
 // Read-only smoke test. The deployed site must contain the same five works as the checkout.
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const {chromium} = require('playwright');
 const {checkInventory, checkCards, capture} = require('./new-collection.cjs');
+
+// SwiftShader can stall while the Chrome compositor copies a live WebGL layer.
+// Retain the last frame in the test browser only, before the viewer gets its context.
+async function retainViewerFrame(page) {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function(kind, options, ...args) {
+      if (this.matches('#collection-preview > canvas') && /^webgl2?$/.test(kind))
+        options = {...options, preserveDrawingBuffer: true};
+      return getContext.call(this, kind, options, ...args);
+    };
+  });
+}
+
+async function viewerFrame(page, name) {
+  if (!process.env.CI) {
+    await capture(page, name);
+    return page.screenshot({clip: {x: 330, y: 260, width: 240, height: 240}});
+  }
+  const canvas = page.locator('#collection-preview > canvas');
+  await canvas.waitFor({state:'visible'});
+  const result = await canvas.evaluate((el, save) => {
+    if (el.width !== 900 || el.height !== 760) throw Error('Unexpected viewer resolution');
+    const center = document.createElement('canvas');
+    center.width = center.height = 240;
+    const ctx = center.getContext('2d');
+    ctx.drawImage(el, 330, 260, 240, 240, 0, 0, 240, 240);
+    const pixels = ctx.getImageData(0, 0, 240, 240).data;
+    const colors = new Set();
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i+3] > 240) colors.add(pixels[i] * 65536 + pixels[i+1] * 256 + pixels[i+2]);
+    }
+    return {colors: colors.size, sample: center.toDataURL().split(',')[1],
+      png: save ? el.toDataURL().split(',')[1] : null};
+  }, !!process.env.CAPTURE);
+  assert(result.colors > 100, name + ' blank or unpainted viewer');
+  if (result.png) {
+    fs.mkdirSync(process.env.CAPTURE, {recursive:true});
+    fs.writeFileSync(path.join(process.env.CAPTURE, name + '.png'), Buffer.from(result.png,'base64'));
+  }
+  return Buffer.from(result.sample, 'base64');
+}
 
 function galleryURL(input) {
   const url = new URL(input);
@@ -19,7 +63,8 @@ async function checkViewer(browser, url, work) {
   assert.equal(dataset.origin, new URL(url).origin, id + ' unexpected native asset host');
   assert(dataset.pathname.split('/').includes(id) && dataset.pathname.endsWith('/'), id + ' wrong dataset');
   const page = await browser.newPage({viewport: {width: 900, height: 760}, reducedMotion: 'reduce'});
-  page.setDefaultTimeout(60000);
+  page.setDefaultTimeout(process.env.CI ? 120000 : 60000);
+  if (process.env.CI) await retainViewerFrame(page);
   const errors = [], native = new Set();
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => {
@@ -58,7 +103,8 @@ async function checkViewer(browser, url, work) {
     await page.locator('.transfer').waitFor({state: 'hidden'});
     assert.equal(await bundle.finished(), null, id + ' interrupted opening bundle');
     assert.equal(await page.isVisible('.viewer-error'), false);
-    await capture(page, id + '-3d');
+    await viewerFrame(page, id + '-3d');
+    console.log(id, 'full 3D view ready');
     let previous;
     for (const key of ['detail', 'detail2']) {
       const [u, v] = work[key].map(n => work.catalogueHalfTurn ? 1 - n : n);
@@ -91,10 +137,9 @@ async function checkViewer(browser, url, work) {
         }));
       }, tiles.map(name => new URL(name, dataset).href));
       for (const [w, h, values] of samples) assert(w === tileSize && h === tileSize && values > 1, id + ' empty tile');
-      const view = await page.screenshot({clip: {x: 330, y: 260, width: 240, height: 240}});
+      const view = await viewerFrame(page, id + '-' + key);
       if (previous) assert(!previous.equals(view), id + ' identical rendered details');
       previous = view;
-      await capture(page, id + '-' + key);
       console.log(id, key, 'native colour and relief at level', maxLevel, 'tile', x, y);
     }
     await page.click('#reset-view');
