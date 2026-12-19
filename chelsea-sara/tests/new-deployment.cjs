@@ -163,5 +163,9 @@ async function run(url, selected) {
 
 module.exports = {galleryURL, checkViewer};
 if (require.main === module) {
-  run(galleryURL(process.argv[2]), checkInventory()).catch(error => { console.error(error); process.exitCode = 1; });
+  const works = checkInventory();
+  const id = process.env.IARCA_CHECK_PAINTING;
+  const selected = id ? works.filter(work => work.id === id) : works;
+  assert.equal(selected.length, id ? 1 : 5, 'Unexpected painting for deployment check');
+  run(galleryURL(process.argv[2]), selected).catch(error => { console.error(error); process.exitCode = 1; });
 }

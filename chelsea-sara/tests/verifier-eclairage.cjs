@@ -119,7 +119,9 @@ async function verify(browser, id, mobile) {
   const browser = await chromium.launch({channel:'chrome', args:['--enable-unsafe-swiftshader']});
   try {
     const previous = ['DSC-7200','DSC-7203','DSC-7204','DSC-7206','DSC-7207'];
-    const ids = options.includes('--reference') ? ['DSC-7207'] :
+    const selected = process.env.IARCA_CHECK_PAINTING;
+    if (selected) assert(options.includes('--batch') && additions.includes(selected), 'Unexpected lighting target');
+    const ids = selected ? [selected] : options.includes('--reference') ? ['DSC-7207'] :
       options.includes('--batch') ? additions : [...previous,...additions];
     for (const id of ids) await verify(browser, id, ['DSC-7206','DSC-7216','DSC-7234'].includes(id));
   } finally { await browser.close(); }
