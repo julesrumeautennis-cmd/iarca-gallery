@@ -113,17 +113,23 @@ async function checkViewer(browser, url, work) {
       const [u, v] = work[key].map(n => work.catalogueHalfTurn ? 1 - n : n);
       const x = Math.floor(u * imageWidth / tileSize), y = Math.floor(v * imageHeight / tileSize);
       const tiles = ['albedo', 'D'].map(channel => [channel, maxLevel, x, y].join('/') + '.png');
-      await page.click('#detail-view');
+      // The first and second detail have the same HD level, button label and
+      // settled flag. Observe the actual target responses before trusting the
+      // panel, even when the previous frame is still displayed after the click.
+      const expected = tiles.filter(name => !native.has(name)).map(name => {
+        const href = new URL(name, dataset).href;
+        return page.waitForResponse(response => response.url() === href && response.ok() &&
+          response.headers()['content-type']?.includes('image/png'));
+      });
+      await Promise.all([...expected, page.click('#detail-view')]);
+      for (const name of tiles) assert(native.has(name), id + ' viewer did not fetch ' + name);
       await page.waitForFunction(level => {
         const panel = document.querySelector('[data-inspection]');
         return panel.dataset.settled === 'true' && Number(panel.dataset.hdLevel) === level &&
           document.querySelector('#detail-view').textContent.trim() === 'Next detail' &&
           !document.querySelector('#reset-view').disabled;
       }, maxLevel);
-      // Observe real viewer requests before separate image decoding can warm the cache.
-      const deadline = Date.now() + 30000;
-      while (Date.now() < deadline && !tiles.every(name => native.has(name))) await page.waitForTimeout(100);
-      for (const name of tiles) assert(native.has(name), id + ' viewer did not fetch ' + name);
+      // Decode separately only after the viewer has requested both native tiles.
       const samples = await page.evaluate(async urls => {
         return Promise.all(urls.map(async src => {
           const image = new Image();
