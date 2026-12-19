@@ -13,7 +13,10 @@ async function verify(browser, id, mobile) {
     viewport: mobile ? {width:390, height:844} : {width:950, height:900},
     deviceScaleFactor:1, hasTouch:mobile, isMobile:mobile
   });
-  page.setDefaultTimeout(120000);
+  // CI renders the entire terrain on the CPU, including the oblique D view.
+  const renderTimeout = process.env.CI ? 360000 : 120000;
+  page.setDefaultTimeout(renderTimeout);
+  page.setDefaultNavigationTimeout(120000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text().slice(0,250)); });
@@ -31,7 +34,7 @@ async function verify(browser, id, mobile) {
     await page.waitForFunction(() => {
       const t = window.rg?.terrain;
       return t?.pool.size && !t.tilesInFlight && [...t.pool.values()].every(x => x.mesh.visible);
-    }, null, {timeout:90000});
+    }, null, {timeout:process.env.CI ? renderTimeout : 90000});
     // Both directions of every available edge must reference the same pair
     // of live height textures, including diagonals at shared corners.
     const links = await page.evaluate(() => {
@@ -80,7 +83,7 @@ async function verify(browser, id, mobile) {
         const t = rg.terrain;
         return t.heightChannel === 'D' && t.zExaggeration === 1 && t.pool.size &&
           !t.tilesInFlight && [...t.pool.values()].every(x => x.mesh.visible);
-      }, null, {timeout:120000});
+      }, null, {timeout:renderTimeout});
       await page.waitForTimeout(800);
       const frame = async direction => {
         await page.click('#relight');

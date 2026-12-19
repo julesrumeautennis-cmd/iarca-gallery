@@ -63,7 +63,10 @@ async function checkViewer(browser, url, work) {
   assert.equal(dataset.origin, new URL(url).origin, id + ' unexpected native asset host');
   assert(dataset.pathname.split('/').includes(id) && dataset.pathname.endsWith('/'), id + ' wrong dataset');
   const page = await browser.newPage({viewport: {width: 900, height: 760}, reducedMotion: 'reduce'});
-  page.setDefaultTimeout(process.env.CI ? 120000 : 60000);
+  // An individual software-rendered zoom can keep the GPU process busy for
+  // several minutes after a control is hit. Keep the network checks separate.
+  page.setDefaultTimeout(process.env.CI ? 360000 : 60000);
+  page.setDefaultNavigationTimeout(60000);
   if (process.env.CI) await retainViewerFrame(page);
   const errors = [], native = new Set();
   page.on('pageerror', error => errors.push(error.message));
