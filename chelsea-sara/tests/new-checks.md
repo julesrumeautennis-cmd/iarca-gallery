@@ -1,0 +1,13 @@
+# Five-painting release checks
+
+Run these commands from the repository root with Chrome and Playwright 1.65.2 available. Set `CAPTURE` to a local directory to keep review images. The tests find the five additions by comparing the catalogue to the 23 works already on display.
+
+1. Run `node chelsea-sara/tests/new-collection.cjs --photos-only` during preparation. This checks the 1,500 px photographs and 460 px thumbnails, their composition, and phone and desktop navigation. This partial check cannot clear a release.
+2. Run `node chelsea-sara/tests/new-collection.cjs` before merging. It also requires dimensions, separate detail targets, full-screen previews, and the colour and height maps used for camera movement.
+3. Run `node chelsea-sara/tests/new-deployment.cjs "$GALLERY_URL"` against the staged production URL before promotion. Run it again with `GALLERY_URL=https://iarca.vercel.app/` after promotion. The test checks the same catalogue, opens each 3D deep link, waits for the zoom bundle, verifies the exact native colour and relief tiles at both targets, and returns to the Collection. A missing, blank or inaccessible dataset fails the check. A complete local installation can also be tested on a loopback URL.
+
+4. Run `node chelsea-sara/tests/verifier-eclairage.cjs "$GALLERY_URL" --batch` to check each new standalone viewer. It verifies adjacent tile textures, both shadow states, the visible paint under opposite lamps and the actual lamp angles. Set `CAPTURE` to retain the paired lighting images.
+
+The duplicate guard compares all 378 pairs of thumbnails in four orientations. It also checks for repeated identifiers, reused image paths and repeated artist listings among the additions. Run `node --test chelsea-sara/tests/new-distinct.cjs` to exercise the guard with renamed and rotated copies.
+
+The **Iarca collection checks** workflow tests pull requests and pushes. A successful GitHub deployment event or a manual run with the root Vercel URL includes steps 3 and 4. Select the revision being tested when running manually. Production promotion is separate. The workflow has read-only repository access and retains screenshots for seven days. No Vercel tokens or private archive credentials are needed.

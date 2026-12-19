@@ -4,13 +4,16 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const {chromium} = require('playwright');
-const [site, cache] = process.argv.slice(2);
+const [site, ...options] = process.argv.slice(2);
+const cache = options.find(arg => !arg.startsWith('--'));
+const additions = ['DSC-7208','DSC-7216','DSC-7230','DSC-7233','DSC-7234'];
 
 async function verify(browser, id, mobile) {
   const page = await browser.newPage({
     viewport: mobile ? {width:390, height:844} : {width:950, height:900},
     deviceScaleFactor:1, hasTouch:mobile, isMobile:mobile
   });
+  page.setDefaultTimeout(120000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text().slice(0,250)); });
@@ -65,6 +68,37 @@ async function verify(browser, id, mobile) {
     const after = await sample();
     const delta = after.reduce((sum,c,i) => sum + Math.abs(c-before[i]), 0) / (after.length*0.75);
     assert(delta > 0.1 && delta < 50, 'Grazing light must move and keep the paint readable.');
+    if (additions.includes(id) || options.includes('--reference')) {
+      // Verify the rendered pixels on an actual raised passage under opposing lights.
+      const mark = await page.locator('#zone option').evaluateAll(items =>
+        items.filter(i => i.value !== 'whole').find(i => /[0-9] mm/.test(i.textContent))?.value);
+      assert(mark !== undefined, id + ' lacks a raised inspection point');
+      await page.selectOption('#zone', mark);
+      await page.click('#tilt');
+      await page.click('#mono');
+      await page.waitForFunction(() => {
+        const t = rg.terrain;
+        return t.heightChannel === 'D' && t.zExaggeration === 1 && t.pool.size &&
+          !t.tilesInFlight && [...t.pool.values()].every(x => x.mesh.visible);
+      }, null, {timeout:120000});
+      await page.waitForTimeout(800);
+      const frame = async direction => {
+        await page.click('#relight');
+        const azimuth = await page.evaluate(() => rg.lightSphere.azimuth);
+        const rgb = await sample();
+        if (process.env.CAPTURE) {
+          const jpeg = await page.evaluate(() => document.querySelector('body > canvas').toDataURL('image/jpeg',.95).split(',')[1]);
+          fs.mkdirSync(process.env.CAPTURE,{recursive:true});
+          fs.writeFileSync(path.join(process.env.CAPTURE,id+'-light-'+direction+'.jpg'), Buffer.from(jpeg,'base64'));
+        }
+        return {azimuth,rgb};
+      };
+      const a = await frame('a'), b = await frame('b');
+      assert(Math.abs(Math.cos(a.azimuth-b.azimuth)+1)<1e-6, id + ' lights are not opposed');
+      const change = b.rgb.reduce((sum,p,i) => sum + Math.abs(p-a.rgb[i]),0)/(a.rgb.length*.75);
+      assert(change > .1 && change < 110, id + ' failed opposite-light comparison: ' + change);
+      console.log(id,'opposing lights, mean pixel difference',change.toFixed(3));
+    }
     assert.equal(await page.isChecked('#shadowToggle'), false);
     for (const state of [true,false]) {
       await page.evaluate(() => document.getElementById('shadowToggle').click());
@@ -84,7 +118,9 @@ async function verify(browser, id, mobile) {
   assert(site, 'Pass a gallery URL.');
   const browser = await chromium.launch({channel:'chrome', args:['--enable-unsafe-swiftshader']});
   try {
-    for (const id of ['DSC-7200','DSC-7203','DSC-7204','DSC-7206','DSC-7207'])
-      await verify(browser, id, id === 'DSC-7206');
+    const previous = ['DSC-7200','DSC-7203','DSC-7204','DSC-7206','DSC-7207'];
+    const ids = options.includes('--reference') ? ['DSC-7207'] :
+      options.includes('--batch') ? additions : [...previous,...additions];
+    for (const id of ids) await verify(browser, id, ['DSC-7206','DSC-7216','DSC-7234'].includes(id));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

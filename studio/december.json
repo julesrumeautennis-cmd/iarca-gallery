@@ -1,0 +1,97 @@
+[
+  {
+    "id": "DSC-7208",
+    "title": "Ballerina",
+    "url": "https://www.iarcagallery.com/product-page/untitled-95",
+    "inches": [
+      36,
+      48
+    ],
+    "native": [
+      3140,
+      3950
+    ],
+    "canvas": [
+      1.0095696202531645,
+      1.27
+    ],
+    "provisional": true,
+    "description": "A pale pink figure balances on one pointed foot. A band of green crosses the waist, and a white hand reaches into the red at the right."
+  },
+  {
+    "id": "DSC-7216",
+    "title": "Extra Dimensions",
+    "url": "https://www.iarcagallery.com/product-page/untitled-172",
+    "inches": [
+      50,
+      60
+    ],
+    "native": [
+      3179,
+      3951
+    ],
+    "canvas": [
+      1.0218501645153126,
+      1.27
+    ],
+    "provisional": true,
+    "description": "A heavy sweep of black arcs over small figures. Yellow loops and thin horizontal lines catch the light below them."
+  },
+  {
+    "id": "DSC-7230",
+    "title": "Imaginative Sympathy",
+    "url": "https://www.iarcagallery.com/product-page/untitled-181",
+    "inches": [
+      50,
+      60
+    ],
+    "native": [
+      2658,
+      3457
+    ],
+    "canvas": [
+      0.9764709285507666,
+      1.27
+    ],
+    "provisional": true,
+    "description": "A green profile encloses a smaller red face. A white mask patterned with blue triangles floats beside it."
+  },
+  {
+    "id": "DSC-7233",
+    "title": "Giving Advice",
+    "url": "https://www.iarcagallery.com/product-page/untitled-183",
+    "inches": [
+      50,
+      60
+    ],
+    "native": [
+      2658,
+      3473
+    ],
+    "canvas": [
+      0.971972358191765,
+      1.27
+    ],
+    "provisional": true,
+    "description": "A single dark eye sits high on a red figure with a long neck. Short black strokes break up the white ground around the shoulders."
+  },
+  {
+    "id": "DSC-7234",
+    "title": "Turning Point",
+    "url": "https://www.iarcagallery.com/product-page/untitled-182",
+    "inches": [
+      60,
+      50
+    ],
+    "native": [
+      3817,
+      2995
+    ],
+    "canvas": [
+      1.27,
+      0.9965024888656013
+    ],
+    "provisional": true,
+    "description": "A red band spans the canvas above a row of angular shapes. A strand of ochre paint folds into a loop beside a cluster of white-rimmed blue ovals."
+  }
+]

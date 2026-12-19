@@ -1,5 +1,7 @@
 const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
+const catalogue = require('../catalogue.json');
+const verified = require('../verified-works.json');
 const url=process.argv[2];
 assert(url,'Pass the local or deployed gallery URL.');
 (async()=>{
@@ -10,7 +12,7 @@ assert(url,'Pass the local or deployed gallery URL.');
     page.setDefaultTimeout(40000);
     await page.goto(url,{waitUntil:'domcontentloaded'});
     const works=await page.locator('.work-tile').evaluateAll(xs=>xs.map(x=>[x.dataset.work,x.querySelector('.work-title').textContent]));
-    assert.equal(works.length,23);
+    assert.deepEqual(works.map(([id]) => id), catalogue.map(w => w.id));
     let sources=0,sizes=0;
     for(const [id,title] of works) {
       await page.locator('[data-work="'+id+'"]').tap();
@@ -26,8 +28,9 @@ assert(url,'Pass the local or deployed gallery URL.');
       if(id==='DSC-7203')assert.equal(title,'Poem Expressed');
       await page.tap('#card-close');
     }
-    assert.equal(sources,11);assert.equal(sizes,14);
-    console.log('All 23 labels and images verified, 11 artist links and 14 documented sizes.');
+    assert.equal(sources,catalogue.filter(w => verified[w.id]?.listing).length);
+    assert.equal(sizes,catalogue.filter(w => verified[w.id]?.inches).length);
+    console.log(works.length, 'labels and images verified,', sources, 'artist links and', sizes, 'documented sizes.');
     await page.tap('#enter-gallery');await page.waitForSelector('#welcome-tip');
     assert.match(await page.innerText('#walk-cue'),/Swipe/);
     await page.tap('#room-help');await page.waitForSelector('#visit-guide[open]');

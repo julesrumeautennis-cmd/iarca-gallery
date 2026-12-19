@@ -43,7 +43,7 @@ async function check() {
       assert.equal(await count.innerText(),(position+1)+' / '+works.length);
       assert.equal(await page.innerText('#stop-name'),state.title);
       assert.equal(await prev.isDisabled(),position===0);
-      if(position===8 || position===works.length-1){
+      if(position>0 && (roomOrder[position-1]!==room || position===works.length-1)){
         await next(prev);
         assert.equal(await page.evaluate(()=>info().v),titles[position-1]);
         assert.equal(await page.evaluate(()=>location.hash),roomOrder[position-1]===1?'#chelsea':'#sara');

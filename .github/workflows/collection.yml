@@ -1,0 +1,67 @@
+name: Iarca collection checks
+
+on:
+  pull_request:
+  push:
+    branches: [main, 'codex/iarca-*', 'codex/chelsea-sara-native']
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      gallery_url:
+        description: Root URL of the staged or live Iarca deployment
+        required: true
+        type: string
+        default: https://iarca.vercel.app/
+
+permissions:
+  contents: read
+
+jobs:
+  collection:
+    if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.deployment.sha || github.sha }}
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /chelsea-sara/*
+            !/chelsea-sara/works/
+            !/chelsea-sara/room/
+            !/chelsea-sara/oeuvres/
+            !/chelsea-sara/viewers/
+            !/chelsea-sara/relief-review/
+            !/chelsea-sara/relief-v2/
+      - name: Set up browser checks
+        run: |
+          echo "CAPTURE=$RUNNER_TEMP/iarca-review" >> "$GITHUB_ENV"
+          echo "NODE_PATH=$RUNNER_TEMP/iarca-checks/node_modules" >> "$GITHUB_ENV"
+          google-chrome --version
+          npm install --prefix "$RUNNER_TEMP/iarca-checks" --ignore-scripts --no-package-lock --no-audit --no-fund playwright@1.65.2
+          for test in chelsea-sara/tests/*.cjs; do node --check "$test"; done
+      - name: Reject renamed, rotated and recompressed duplicates
+        run: node --test chelsea-sara/tests/new-distinct.cjs
+      - name: Check full photographs and thumbnails on desktop and mobile
+        run: node chelsea-sara/tests/new-collection.cjs --photos-only
+      - name: Require complete artwork records, detail targets and motion atlases
+        run: node chelsea-sara/tests/new-collection.cjs
+      - name: Verify deployed 3D views and native tiles at both detail targets
+        if: github.event_name == 'deployment_status' || github.event_name == 'workflow_dispatch'
+        env:
+          GALLERY_URL: ${{ inputs.gallery_url || github.event.deployment_status.environment_url }}
+        run: |
+          node chelsea-sara/tests/new-deployment.cjs "$GALLERY_URL"
+          node chelsea-sara/tests/verifier-eclairage.cjs "$GALLERY_URL" --batch
+      - name: Save review images
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: iarca-gallery-review-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/iarca-review/*.png
+            ${{ runner.temp }}/iarca-review/*.jpg
+          if-no-files-found: warn
+          retention-days: 7

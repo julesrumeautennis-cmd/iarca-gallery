@@ -606,5 +606,115 @@
     ],
     "wall": "Sara Hildén · left wall",
     "reliefRevision": "relief-review/DSC-7207.png"
+  },
+  {
+    "id": "DSC-7208",
+    "title": "Ballerina",
+    "canvas": [
+      1.0095696202531645,
+      1.27
+    ],
+    "frame": [
+      1.0265696,
+      1.287
+    ],
+    "room": null,
+    "provisional": true,
+    "photo": "catalogue/DSC-7208/photo.webp",
+    "thumbnail": "catalogue/DSC-7208/miniature.webp",
+    "description": "A pale pink figure balances on one pointed foot. A band of green crosses the waist, and a white hand reaches into the red at the right.",
+    "details": [
+      "Digital model dimensions are provisional."
+    ],
+    "hd": "viewers/DSC-7208/red/",
+    "viewer": "viewers/DSC-7208/demo/"
+  },
+  {
+    "id": "DSC-7216",
+    "title": "Extra Dimensions",
+    "canvas": [
+      1.0218501645153126,
+      1.27
+    ],
+    "frame": [
+      1.0388502,
+      1.287
+    ],
+    "room": null,
+    "provisional": true,
+    "photo": "catalogue/DSC-7216/photo.webp",
+    "thumbnail": "catalogue/DSC-7216/miniature.webp",
+    "description": "A heavy sweep of black arcs over small figures. Yellow loops and thin horizontal lines catch the light below them.",
+    "details": [
+      "Digital model dimensions are provisional."
+    ],
+    "hd": "viewers/DSC-7216/red/",
+    "viewer": "viewers/DSC-7216/demo/"
+  },
+  {
+    "id": "DSC-7230",
+    "title": "Imaginative Sympathy",
+    "canvas": [
+      0.9764709285507666,
+      1.27
+    ],
+    "frame": [
+      0.9934709,
+      1.287
+    ],
+    "room": null,
+    "provisional": true,
+    "photo": "catalogue/DSC-7230/photo.webp",
+    "thumbnail": "catalogue/DSC-7230/miniature.webp",
+    "description": "A green profile encloses a smaller red face. A white mask patterned with blue triangles floats beside it.",
+    "details": [
+      "Digital model dimensions are provisional."
+    ],
+    "hd": "viewers/DSC-7230/red/",
+    "viewer": "viewers/DSC-7230/demo/"
+  },
+  {
+    "id": "DSC-7233",
+    "title": "Giving Advice",
+    "canvas": [
+      0.971972358191765,
+      1.27
+    ],
+    "frame": [
+      0.9889724,
+      1.287
+    ],
+    "room": null,
+    "provisional": true,
+    "photo": "catalogue/DSC-7233/photo.webp",
+    "thumbnail": "catalogue/DSC-7233/miniature.webp",
+    "description": "A single dark eye sits high on a red figure with a long neck. Short black strokes break up the white ground around the shoulders.",
+    "details": [
+      "Digital model dimensions are provisional."
+    ],
+    "hd": "viewers/DSC-7233/red/",
+    "viewer": "viewers/DSC-7233/demo/"
+  },
+  {
+    "id": "DSC-7234",
+    "title": "Turning Point",
+    "canvas": [
+      1.27,
+      0.9965024888656013
+    ],
+    "frame": [
+      1.287,
+      1.0135025
+    ],
+    "room": null,
+    "provisional": true,
+    "photo": "catalogue/DSC-7234/photo.webp",
+    "thumbnail": "catalogue/DSC-7234/miniature.webp",
+    "description": "A red band spans the canvas above a row of angular shapes. A strand of ochre paint folds into a loop beside a cluster of white-rimmed blue ovals.",
+    "details": [
+      "Digital model dimensions are provisional."
+    ],
+    "hd": "viewers/DSC-7234/red/",
+    "viewer": "viewers/DSC-7234/demo/"
   }
 ]

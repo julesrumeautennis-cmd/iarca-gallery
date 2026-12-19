@@ -21,5 +21,10 @@
   "DSC-7203": {"listing": "https://www.iarcagallery.com/product-page/untitled-94", "inches": [50, 60], "detail": [0.2899, 0.6704], "detail2": [0.2381, 0.6958]},
   "DSC-7204": {"listing": "https://www.iarcagallery.com/product-page/untitled-90", "inches": [50, 60], "detail": [0.5353, 0.5083], "detail2": [0.4097, 0.3258]},
   "DSC-7206": {"listing": null, "inches": null, "detail": [0.5761, 0.7092], "detail2": [0.4987, 0.815]},
-  "DSC-7207": {"listing": "https://www.iarcagallery.com/product-page/untitled-100", "inches": [50, 60], "detail": [0.5361, 0.2758], "detail2": [0.824, 0.308]}
+  "DSC-7207": {"listing": "https://www.iarcagallery.com/product-page/untitled-100", "inches": [50, 60], "detail": [0.5361, 0.2758], "detail2": [0.824, 0.308]},
+  "DSC-7208": {"listing": "https://www.iarcagallery.com/product-page/untitled-95", "inches": [36, 48], "detail": [0.7519664, 0.1563151], "detail2": [0.3518616, 0.3513964]},
+  "DSC-7216": {"listing": "https://www.iarcagallery.com/product-page/untitled-172", "inches": [50, 60], "detail": [0.3227979, 0.4701959], "detail2": [0.2792746, 0.1375573]},
+  "DSC-7230": {"listing": "https://www.iarcagallery.com/product-page/untitled-181", "inches": [50, 60], "detail": [0.1529284, 0.3326386], "detail2": [0.5531453, 0.4130888]},
+  "DSC-7233": {"listing": "https://www.iarcagallery.com/product-page/untitled-183", "inches": [50, 60], "detail": [0.6966231, 0.1913297], "detail2": [0.1018519, 0.3293039]},
+  "DSC-7234": {"listing": "https://www.iarcagallery.com/product-page/untitled-182", "inches": [60, 50], "detail": [0.6369321, 0.869288], "detail2": [0.5919133, 0.5791711]}
 }

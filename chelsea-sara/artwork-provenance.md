@@ -30,6 +30,18 @@ The gallery gives unframed **width × height in inches**. Nine sizes come from t
 | DSC-7206 | — | Studio photograph | Yellow deposit |
 | [Very Far](https://www.iarcagallery.com/product-page/untitled-100) | 50 × 60 | Artist | Folded neck stroke |
 
+## December 17 additions
+
+The following five photographs match the artist’s listings. The sizes below give width × height in inches, reversing the height-first order in each listing. The digital models use the photographed proportions and a provisional 50-inch long edge. Their model sizes are separate from the dimensions shown on the artwork cards.
+
+| Painting | Studio ID | Canvas, in |
+| --- | --- | --- |
+| [Ballerina](https://www.iarcagallery.com/product-page/untitled-95) | DSC-7208 | 36 × 48 |
+| [Extra Dimensions](https://www.iarcagallery.com/product-page/untitled-172) | DSC-7216 | 50 × 60 |
+| [Imaginative Sympathy](https://www.iarcagallery.com/product-page/untitled-181) | DSC-7230 | 50 × 60 |
+| [Giving Advice](https://www.iarcagallery.com/product-page/untitled-183) | DSC-7233 | 50 × 60 |
+| [Turning Point](https://www.iarcagallery.com/product-page/untitled-182) | DSC-7234 | 60 × 50 |
+
 ## Evidence and orientation
 
 - Studio sizes use the separate `canvas_m` fields in the five matching `Galerie/Livraison-V07-D/<id>/manifest.json` files, cross-checked against their hanging notes. The frame, preview scale and estimated 50-inch long sides were excluded. The bouquet’s 40 × 50 inch scale remains provisional.

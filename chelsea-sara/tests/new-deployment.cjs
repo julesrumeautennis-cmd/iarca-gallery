@@ -1,0 +1,122 @@
+// Read-only smoke test. The deployed site must contain the same five works as the checkout.
+const assert = require('node:assert/strict');
+const {chromium} = require('playwright');
+const {checkInventory, checkCards, capture} = require('./new-collection.cjs');
+
+function galleryURL(input) {
+  const url = new URL(input);
+  const local = !process.env.CI && url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname);
+  const vercel = url.protocol === 'https:' && !url.port &&
+    /^iarca(?:-chelsea|-[a-z0-9-]+-jules-rumeaus-projects)?\.vercel\.app$/.test(url.hostname);
+  assert((local || vercel) && url.pathname === '/' && !url.username && !url.password && !url.search && !url.hash,
+    'Supply the root URL of the Iarca deployment');
+  return url.href;
+}
+
+async function checkViewer(browser, url, work) {
+  const {id, hd, title} = work;
+  const dataset = new URL(hd, url);
+  assert.equal(dataset.origin, new URL(url).origin, id + ' unexpected native asset host');
+  assert(dataset.pathname.split('/').includes(id) && dataset.pathname.endsWith('/'), id + ' wrong dataset');
+  const page = await browser.newPage({viewport: {width: 900, height: 760}, reducedMotion: 'reduce'});
+  page.setDefaultTimeout(60000);
+  const errors = [], native = new Set();
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (/Using original painting tiles|Could not open painting|WebGL.*(?:error|failed)/i.test(message.text()))
+      errors.push(message.text().slice(0, 200));
+  });
+  page.on('response', response => {
+    const src = response.url();
+    if (!response.ok() && (src.startsWith(dataset.href) || src.includes('/motion/' + id)))
+      errors.push(response.status() + ' ' + new URL(src).pathname);
+    if (src.startsWith(dataset.href) && response.ok() && response.headers()['content-type']?.includes('image/png'))
+      native.add(src.slice(dataset.href.length));
+  });
+  try {
+    const read = await page.request.get(new URL('metadata.json', dataset).href, {maxRedirects: 0});
+    assert(read.ok(), id + ' missing native Tactum metadata');
+    const meta = await read.json();
+    const {imageWidth, imageHeight, maxLevel, tileSize} = meta;
+    assert.equal(tileSize, 256);
+    assert(Number.isInteger(maxLevel) && maxLevel > 0 && maxLevel <= 8);
+    assert.equal(meta.canvasSize, tileSize * 2 ** maxLevel);
+    assert([imageWidth, imageHeight].every(n => Number.isInteger(n) && n > 0 && n <= meta.canvasSize));
+    assert(meta.channels.includes('D') && meta.channels.includes('albedo') && meta.heightFields.D.heightRangeMM > 0);
+    const pack = page.waitForResponse(new URL('zoom/' + id + '.bin', url).href);
+    const [document, bundle] = await Promise.all([
+      page.goto(url + '#artwork/' + id + '/3d', {waitUntil: 'domcontentloaded'}), pack
+    ]);
+    assert(document.ok() && bundle.ok(), id + ' missing HTML or opening bundle');
+    const deployed = await page.evaluate(name => window.iarcaCatalogue.find(e => e.id === name), id);
+    for (const key of ['title', 'canvas', 'hd', 'detail', 'detail2', 'photo', 'thumbnail'])
+      assert.deepEqual(deployed[key], work[key], id + ' outdated ' + key);
+    assert.equal(await page.innerText('#preview-title'), title);
+    const controls = page.locator('[data-inspection]');
+    await controls.waitFor({state: 'visible'});
+    await page.waitForSelector('[data-inspection][data-settled=true]');
+    await page.locator('.transfer').waitFor({state: 'hidden'});
+    assert.equal(await bundle.finished(), null, id + ' interrupted opening bundle');
+    assert.equal(await page.isVisible('.viewer-error'), false);
+    await capture(page, id + '-3d');
+    let previous;
+    for (const key of ['detail', 'detail2']) {
+      const [u, v] = work[key].map(n => work.catalogueHalfTurn ? 1 - n : n);
+      const x = Math.floor(u * imageWidth / tileSize), y = Math.floor(v * imageHeight / tileSize);
+      const tiles = ['albedo', 'D'].map(channel => [channel, maxLevel, x, y].join('/') + '.png');
+      await page.click('#detail-view');
+      await page.waitForFunction(level => {
+        const panel = document.querySelector('[data-inspection]');
+        return panel.dataset.settled === 'true' && Number(panel.dataset.hdLevel) === level &&
+          document.querySelector('#detail-view').textContent.trim() === 'Next detail' &&
+          !document.querySelector('#reset-view').disabled;
+      }, maxLevel);
+      // Observe real viewer requests before separate image decoding can warm the cache.
+      const deadline = Date.now() + 30000;
+      while (Date.now() < deadline && !tiles.every(name => native.has(name))) await page.waitForTimeout(100);
+      for (const name of tiles) assert(native.has(name), id + ' viewer did not fetch ' + name);
+      const samples = await page.evaluate(async urls => {
+        return Promise.all(urls.map(async src => {
+          const image = new Image();
+          image.src = src;
+          await image.decode();
+          const canvas = document.createElement('canvas');
+          canvas.width = canvas.height = 256;
+          const context = canvas.getContext('2d');
+          context.drawImage(image, 0, 0);
+          const data = context.getImageData(0, 0, 256, 256).data;
+          const values = new Set();
+          for (let i = 0; i < data.length; i += 4) values.add(data[i] * 256 + data[i + 1]);
+          return [image.naturalWidth, image.naturalHeight, values.size];
+        }));
+      }, tiles.map(name => new URL(name, dataset).href));
+      for (const [w, h, values] of samples) assert(w === tileSize && h === tileSize && values > 1, id + ' empty tile');
+      const view = await page.screenshot({clip: {x: 330, y: 260, width: 240, height: 240}});
+      if (previous) assert(!previous.equals(view), id + ' identical rendered details');
+      previous = view;
+      await capture(page, id + '-' + key);
+      console.log(id, key, 'native colour and relief at level', maxLevel, 'tile', x, y);
+    }
+    await page.click('#reset-view');
+    await page.waitForSelector('#reset-view:disabled');
+    await page.click('.preview-back');
+    await page.waitForSelector('#collection-preview', {state: 'hidden'});
+    assert.equal(await page.innerText('#card-title'), title);
+    await page.click('#card-close');
+    await page.waitForSelector('#work-dialog', {state: 'hidden'});
+    assert.deepEqual(errors, [], id + ' viewer errors');
+  } finally { await page.close(); }
+}
+
+async function run(url, selected) {
+  const browser = await chromium.launch({channel: 'chrome', args: ['--enable-unsafe-swiftshader']});
+  try {
+    await checkCards(browser, url, selected);
+    for (const work of selected) await checkViewer(browser, url, work);
+  } finally { await browser.close(); }
+}
+
+module.exports = {galleryURL, checkViewer};
+if (require.main === module) {
+  run(galleryURL(process.argv[2]), checkInventory()).catch(error => { console.error(error); process.exitCode = 1; });
+}

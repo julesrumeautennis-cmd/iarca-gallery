@@ -19,11 +19,15 @@ if(target)fs.mkdirSync(target,{recursive:true});
   });
   await page.goto(url,{waitUntil:'domcontentloaded'});
   const all=await page.evaluate(()=>window.iarcaCatalogue);
-  assert.equal(all.length,23);
+  assert.deepEqual(all.map(e => e.id),require('../catalogue.json').map(e => e.id));
   const list=process.argv.includes('--all')?all:all.filter(e=>['Pot-Study-Lines','Night-In-Haven','DSC-7207'].includes(e.id));
   const controls=page.locator('[data-inspection]');
   for(const work of list){
     const id=work.id;
+    const meta=await page.request.get(new URL(work.hd+'metadata.json',page.url()).href);
+    assert(meta.ok(),id+' missing native metadata');
+    const {maxLevel}=await meta.json();
+    assert(Number.isInteger(maxLevel) && maxLevel>0,id+' maximum native zoom');
     const shot=async name=>{if(target)await page.screenshot({path:path.join(target,id+'-'+name+'.jpg'),quality:90});};
     await page.locator('[data-work="'+id+'"]').click();
     assert.equal(await page.innerText('#card-title'),work.title);
@@ -47,7 +51,7 @@ if(target)fs.mkdirSync(target,{recursive:true});
       await page.waitForFunction(()=>document.querySelector('#detail-view').textContent.trim()==='Next detail'&&
          document.querySelector('[data-inspection]').dataset.settled==='true'&&
          !document.getElementById('reset-view').disabled);
-      const nativeLevel=['Country-Boy','Red-Guardian'].includes(id)?'5':'6';
+      const nativeLevel=String(maxLevel);
       assert.equal(await controls.getAttribute('data-hd-level'),nativeLevel,id+' maximum detail');
       await page.waitForFunction(()=>document.querySelector('.transfer').hidden,null,{timeout:60000});
       // Check both original channels are reachable at the final level, after
