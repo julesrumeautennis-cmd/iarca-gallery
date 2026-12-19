@@ -72,9 +72,10 @@ jobs:
       fail-fast: false
       matrix:
         painting: ${{ fromJSON(needs.collection.outputs.paintings) }}
-    name: Gallery and lighting for ${{ matrix.painting }}
+        check: [viewer, lighting]
+    name: ${{ matrix.painting }} · ${{ matrix.check }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     env:
       GALLERY_URL: ${{ inputs.gallery_url || github.event.deployment_status.environment_url }}
       IARCA_CHECK_PAINTING: ${{ matrix.painting }}
@@ -93,14 +94,29 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/iarca-checks/node_modules" >> "$GITHUB_ENV"
           npm install --prefix "$RUNNER_TEMP/iarca-checks" --ignore-scripts --no-package-lock --no-audit --no-fund playwright@1.65.2
       - name: Verify the three card layouts, 3D view and both native detail targets
+        if: matrix.check == 'viewer'
         run: node chelsea-sara/tests/new-deployment.cjs "$GALLERY_URL"
       - name: Check relief joins, shadows and opposing lamps
+        if: matrix.check == 'lighting'
         run: node chelsea-sara/tests/verifier-eclairage.cjs "$GALLERY_URL" --batch
+      - name: Require all captures for this check
+        env:
+          CHECK: ${{ matrix.check }}
+        run: |
+          if [[ "$CHECK" == viewer ]]; then
+            for view in desktop phone landscape 3d detail detail2; do
+              test -s "$CAPTURE/$IARCA_CHECK_PAINTING-$view.png"
+            done
+          else
+            for direction in a b; do
+              test -s "$CAPTURE/$IARCA_CHECK_PAINTING-light-$direction.jpg"
+            done
+          fi
       - name: Save review images for this painting
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: iarca-${{ matrix.painting }}-${{ github.run_attempt }}
+          name: iarca-${{ matrix.painting }}-${{ matrix.check }}-${{ github.run_attempt }}
           path: |
             ${{ runner.temp }}/iarca-review/*.png
             ${{ runner.temp }}/iarca-review/*.jpg
