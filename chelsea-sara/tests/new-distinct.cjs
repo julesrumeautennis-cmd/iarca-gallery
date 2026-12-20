@@ -99,3 +99,42 @@ test('a listing without physical dimensions requires explicit null and keeps its
       /invalid dimensions/);
   }
 });
+
+const {EventEmitter} = require('node:events');
+const {waitForNativeTiles} = require('./new-deployment.cjs');
+const root = new URL('https://example.org/viewers/painting/red/');
+const targets = ['albedo/6/15/32.png', 'D/6/15/32.png'];
+function png(name, status=200) {
+  return {url:()=>new URL(name,root).href, ok:()=>status===200, status:()=>status,
+    headers:()=>({'content-type':'image/png'})};
+}
+test('the observer is active before the click and requires both target channels', async () => {
+  const page = new EventEmitter();
+  await waitForNativeTiles(page,root,new Set(),targets,()=>{
+    page.emit('response',png(targets[1]));
+    page.emit('response',png(targets[0]));
+  },'pair');
+  assert.equal(page.listenerCount('response'),0);
+  await assert.rejects(waitForNativeTiles(page,root,new Set([targets[0]]),targets,()=>{
+    page.emit('response',png('D/5/15/32.png'));
+    page.emit('response',png('/viewers/other/red/'+targets[1]));
+    page.emit('response',png(targets[0]));
+  },'pair',{idle:25,limit:500}),/stopped receiving new tiles.*D\/6\/15\/32.png after 0 new/);
+  assert.equal(page.listenerCount('response'),0);
+});
+test('a failed native tile or failed click terminates the inspection', async () => {
+  const page = new EventEmitter();
+  await assert.rejects(waitForNativeTiles(page,root,new Set(),targets,
+    ()=>page.emit('response',png(targets[0],404)),'pair'),/HTTP 404/);
+  await assert.rejects(waitForNativeTiles(page,root,new Set(),targets,
+    ()=>{throw Error('click failed')},'pair'),/click failed/);
+  assert.equal(page.listenerCount('response'),0);
+});
+test('even an active renderer cannot exceed the absolute time limit', async () => {
+  const page = new EventEmitter();
+  await assert.rejects(waitForNativeTiles(page,root,new Set(),targets,()=>{
+    page.emit('response',png('albedo/6/15/31.png'));
+    page.emit('response',png('albedo/6/15/31.png'));
+  },'pair',{idle:500,limit:20}),/exceeded the detail time limit.*after 1 new/);
+  assert.equal(page.listenerCount('response'),0);
+});

@@ -84,6 +84,57 @@ function checkNativeSurface(meta, work) {
   }
 }
 
+// A software GPU can take minutes to finish a long queue of visible PNGs.
+// Count only new tiles for this dataset and level. Repeated responses, other
+// paintings and lower-resolution placeholders cannot keep the check alive.
+function waitForNativeTiles(page, dataset, native, tiles, trigger, label, options = {}) {
+  const idle = options.idle ?? (process.env.CI ? 360000 : 60000);
+  const limit = options.limit ?? (process.env.CI ? 900000 : 60000);
+  const progress = new Set(native);
+  const pending = new Set(tiles.filter(name => !native.has(name)));
+  const level = tiles[0].split('/')[1];
+  let idleTimer, deadline;
+  const start = Date.now();
+  let listener;
+  const received = new Promise((resolve, reject) => {
+    if (!pending.size) return resolve();
+    const fail = reason => reject(new Error(label + ' ' + reason + '. Missing ' +
+      [...pending].join(', ') + ' after ' + (progress.size - nativeAtStart) + ' new native tiles'));
+    const nativeAtStart = progress.size;
+    function arm() {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => fail('stopped receiving new tiles'), idle);
+    }
+    listener = response => {
+      if (!response.url().startsWith(dataset.href)) return;
+      const name = response.url().slice(dataset.href.length);
+      const [channel, lod] = name.split('/');
+      if (!['albedo','D'].includes(channel) || lod !== level || !name.endsWith('.png')) return;
+      if (!response.ok() || !response.headers()['content-type']?.includes('image/png')) {
+        if (pending.has(name)) fail('invalid response for ' + name + ' (HTTP ' + response.status() + ')');
+        return;
+      }
+      if (!progress.has(name)) {
+        progress.add(name);
+        arm();
+        const count = progress.size - nativeAtStart;
+        if (process.env.CI && count % 25 === 0)
+          console.log(label, count, 'new native tiles in', Math.round((Date.now() - start) / 1000), 's');
+      }
+      pending.delete(name);
+      if (!pending.size) resolve();
+    };
+    page.on('response', listener);
+    arm();
+    deadline = setTimeout(() => fail('exceeded the detail time limit'), limit);
+  });
+  return Promise.all([received, Promise.resolve().then(trigger)]).finally(() => {
+    if (listener) page.off('response', listener);
+    clearTimeout(idleTimer);
+    clearTimeout(deadline);
+  });
+}
+
 async function checkViewer(browser, url, work) {
   const {id, hd, title} = work;
   const dataset = new URL(hd, url);
@@ -139,12 +190,7 @@ async function checkViewer(browser, url, work) {
       // The first and second detail have the same HD level, button label and
       // settled flag. Observe the actual target responses before trusting the
       // panel, even when the previous frame is still displayed after the click.
-      const expected = tiles.filter(name => !native.has(name)).map(name => {
-        const href = new URL(name, dataset).href;
-        return page.waitForResponse(response => response.url() === href && response.ok() &&
-          response.headers()['content-type']?.includes('image/png'));
-      });
-      await Promise.all([...expected, page.click('#detail-view')]);
+      await waitForNativeTiles(page, dataset, native, tiles, () => page.click('#detail-view'), id + ' ' + key);
       for (const name of tiles) assert(native.has(name), id + ' viewer did not fetch ' + name);
       await page.waitForFunction(level => {
         const panel = document.querySelector('[data-inspection]');
@@ -193,7 +239,7 @@ async function run(url, selected) {
   } finally { await browser.close(); }
 }
 
-module.exports = {galleryURL, checkViewer, checkNativeSurface};
+module.exports = {galleryURL, checkViewer, checkNativeSurface, waitForNativeTiles};
 if (require.main === module) {
   const works = checkInventory(process.argv.includes('--previous') ? require('../../studio/inventory.cjs').previousIds : undefined);
   const id = process.env.IARCA_CHECK_PAINTING;
