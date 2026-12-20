@@ -1,6 +1,8 @@
 // Build the portable collection from the original Studio sources without changing those sources.
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const batch = require('./december.json');
+const batch = require('./december-20.json');
+const {checkBatch} = require('./inventory.cjs');
+const previousSurfaces = require('./december-17-surfaces.json');
 const workspace = path.resolve(process.env.IARCA_WORKSPACE || path.join(__dirname, '../..'));
 const src = path.join(workspace, 'Iarca - Chelsea/Studio/src');
 const site = path.resolve(__dirname, '../chelsea-sara');
@@ -17,6 +19,10 @@ const works = data(path.join(site, 'catalogue.json'));
 const verified = data(path.join(site, 'verified-works.json'));
 const metadata = data(path.join(src, 'zoom/metadata.json'));
 const regions = data(path.join(src, 'zoom/motion-regions.json'));
+// The original Studio installation predates the five December 17 viewers.
+Object.assign(metadata, previousSurfaces.metadata);
+Object.assign(regions, previousSurfaces.regions);
+checkBatch(batch, works, verified, true);
 const args = process.argv.slice(2);
 const fromRelease = args[0] === '--archive';
 const packages = fromRelease || args[0] === '--packages';
@@ -146,6 +152,11 @@ function adapt(name) {
   if (name === 'catalogue.js') {
     code = edit(code, 'if (warm) warmArtwork(entry,source);', 'setCard(entry); if (warm && !entry.photoOnly) warmArtwork(entry,source);');
     code = edit(code, 'entry.detail ?', 'entry.detail && !entry.photoOnly ?');
+    // An explicit null means the listing has no verified physical dimensions.
+    // Older catalogue records that omit canvas retain their original presentation.
+    code = edit(code, 'size.hidden = !entry.inches;', 'size.hidden = !entry.inches && entry.record?.canvas !== null;');
+    code = edit(code, "size.textContent = entry.inches ? entry.inches.join(' × ') + ' in' : '';",
+      "size.textContent = entry.inches ? entry.inches.join(' × ') + ' in' : entry.record?.canvas === null ? 'Dimensions unconfirmed' : '';");
     code = edit(code, "from:source},'');", "from:source},'',source==='catalogue'?'#artwork/'+w.id+'/photo':location.href);");
     return "import {setCard} from 'gallery-photograph';\n" + code;
   }
@@ -176,15 +187,16 @@ async function bundle(file) {
 }
 
 async function main() {
-  for (const {id,title,canvas,provisional,description,url,inches,native} of batch) {
+  for (const {id,title,canvas,provisional,description,url,inches,native,medium} of batch) {
     const prefix = 'catalogue/' + id + '/';
     for (const [name, edge] of [['photo.webp',1500],['miniature.webp',460]]) {
       const {width,height} = await sharp(path.join(site,prefix,name)).metadata();
       assert.equal(Math.max(width,height),edge);
       assert(Math.abs(width / height * native[1] / native[0] - 1) < .003, id + ' aspect ratio changed');
     }
-    records[id] = {added:'2026-12-17',title,url,medium:'Acrylic 3D painting on canvas',
-      canvas:inches.map(n => Number((n*.0254).toFixed(5)))};
+    assert(typeof medium==='string' && medium.trim(), id+' missing medium');
+    records[id] = {added:'2026-12-20',title,url,medium,
+      canvas:inches === null ? null : inches.map(n => Number((n*.0254).toFixed(5)))};
     verified[id] = {listing:url,inches};
     const entry = {id,title,canvas,frame:framedSize(canvas),room:null,provisional,photo:prefix+'photo.webp',
       thumbnail:prefix+'miniature.webp',description,details:['Digital model dimensions are provisional.'],photoOnly:true};
@@ -202,6 +214,11 @@ async function main() {
     }
   }
   assert.equal(new Set(works.map(w => w.id)).size, works.length);
+  for (const {id,photoOnly} of works) {
+    if (photoOnly) continue;
+    assert(metadata[id]?.heightFields?.D?.heightRangeMM > 0 && regions[id]?.length === 3,
+      id + ' would lose its native surface or inspection regions');
+  }
   const home = await bundle('accueil.js');
   const collection = release && await bundle('collection.js');
   const embedded = json(works).replaceAll('<','\\u003c');

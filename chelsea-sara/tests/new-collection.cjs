@@ -10,21 +10,30 @@ const root = path.resolve(__dirname, '..');
 const works = require('../catalogue.json');
 const records = require('../artwork-records.json');
 const verified = require('../verified-works.json');
-const originals = [
-  'Night-In-Haven', 'Beyond-Of-Invisible', 'Country-Boy', 'Fisher-Man', 'Young-Romanian-Peasant',
-  'Pot-Study-Lines', 'Red-Guardian', 'Bright-Star-In-Universe', 'DSC-7041', 'Debate', 'DSC-7042',
-  'DSC-7043', 'DSC-7046', 'DSC-7047', 'DSC-7050', 'DSC-7052', 'DSC-7165', 'DSC-7199',
-  'DSC-7200', 'DSC-7203', 'DSC-7204', 'DSC-7206', 'DSC-7207'
-];
+const {checkBatch, previousIds, baseline} = require('../../studio/inventory.cjs');
 
 function checkInventory(ids, photosOnly = false) {
   const byId = new Map(works.map(w => [w.id, w]));
   assert.equal(byId.size, works.length, 'Duplicate catalogue identifier');
+  for (const id of baseline) assert(byId.has(id), 'Missing artwork ' + id);
   if (!ids) {
-    ids = works.filter(w => !originals.includes(w.id)).map(w => w.id);
-    assert.equal(ids.length, 5, 'Expected the five additions to the original 23 artworks');
+    const batch = require('../../studio/december-20.json');
+    ids = checkBatch(batch, works, verified);
+    for (const {id,title,description,inches,url,canvas} of batch) {
+      const entry = byId.get(id);
+      assert.equal(entry.title, title, id + ' wrong photograph title');
+      assert.equal(entry.description, description, id + ' wrong visual description');
+      assert.equal(records[id]?.title, title);
+      assert.equal(records[id]?.url, url);
+      assert.equal(verified[id]?.listing, url);
+      assert.deepEqual(verified[id]?.inches, inches);
+      assert.deepEqual(records[id]?.canvas, inches === null ? null : inches.map(n => Number((n*.0254).toFixed(5))),
+        id + ' the physical size must come from the listing');
+      assert.deepEqual(entry.canvas, canvas);
+      assert(entry.provisional && entry.room === null, id + ' must be a provisional Collection model');
+    }
   }
-  for (const id of [...originals, ...ids]) assert(byId.has(id), 'Missing artwork ' + id);
+  for (const id of ids) assert(byId.has(id), 'Missing artwork ' + id);
   for (const key of ['photo','thumbnail']) {
     assert.equal(new Set(works.map(w => w[key])).size, works.length, 'Reused ' + key + ' path');
   }
@@ -123,9 +132,13 @@ function assertDistinct(images) {
     let pixels = images[i].pixels;
     assert.equal(pixels.length, 32*32*3, 'Expected a normalized RGB preview');
     for (let turn = 0; turn < 4; turn++) {
+      const mirror = pixels.map((_,j) => {
+        const pos = Math.floor(j/3), x = pos%32;
+        return pixels[(pos + 31 - 2*x)*3 + j%3];
+      });
       for (const other of images.slice(0,i)) {
-        const error = meanError(other.pixels,pixels);
-        assert(error > 8, images[i].id + ' may duplicate ' + other.id + ' at ' + turn * 90 + ' degrees');
+        const error = Math.min(meanError(other.pixels,pixels), meanError(other.pixels,mirror));
+        assert(error > 8, images[i].id + ' may duplicate ' + other.id + ' at ' + turn * 90 + ' degrees or its reflection');
         closest = Math.min(closest,error);
         if (!turn) pairs++;
       }
@@ -135,7 +148,7 @@ function assertDistinct(images) {
       });
     }
   }
-  console.log(pairs,'distinct artwork pairs checked in four orientations. Closest mean RGB difference',closest.toFixed(2));
+  console.log(pairs,'distinct artwork pairs checked in four orientations and their reflections. Closest mean RGB difference',closest.toFixed(2));
 }
 
 async function capture(page, name) {
@@ -190,11 +203,17 @@ async function checkCards(browser, url, selected) {
         await page.waitForSelector('#card-photo:visible');
         assert.equal(await page.innerText('#card-title'), title);
         assert.equal(await page.getAttribute('#card-photo', 'alt'), title);
+        await page.locator('#card-photo').evaluate(image => image.decode());
+        assert.equal(await page.getAttribute('#card-photo','aria-describedby'), 'artwork-description');
+        assert.equal(await page.textContent('#artwork-description'), work.description);
+        assert.equal(new URL(page.url()).hash, '#artwork/' + id + '/photo');
         const front = 'motion/' + id + '-front.webp';
         const actual = await page.getAttribute('#card-photo', 'src');
         assert(actual === front || (work.photosOnly && actual === work.photo), id + ' wrong card source ' + actual);
         assert.equal(await page.getAttribute('#card-thumb', 'src'), thumbnail);
-        if (work.inches) assert.equal(await page.innerText('#card-canvas'), work.inches.join(' × ') + ' in');
+        assert(await page.isVisible('#card-canvas'), id + ' missing size or confirmation status');
+        assert.equal(await page.innerText('#card-canvas'), work.inches === null ?
+          'Dimensions unconfirmed' : work.inches.join(' × ') + ' in');
         if (work.listing) assert.equal(await page.getAttribute('#card-source', 'href'), work.listing);
         assert(await page.evaluate(() => {
           const dialog = document.querySelector('#work-dialog'), img = document.querySelector('#card-photo');
@@ -205,7 +224,7 @@ async function checkCards(browser, url, selected) {
           };
           return img.naturalWidth > 0 && getComputedStyle(img).objectFit === 'contain' &&
             dialog.scrollWidth <= dialog.clientWidth + 1 && dialog.scrollHeight <= dialog.clientHeight + 1 &&
-            ['#card-photo', '#card-close', '#card-title', '#card-view'].every(fits);
+            ['#card-photo', '#card-close', '#card-title', '#card-canvas', '#card-view'].every(fits);
         }), id + ' does not fit the ' + mode + ' viewport');
         await capture(page, id + '-' + mode);
         if (work.photoOnly) {
@@ -266,5 +285,6 @@ module.exports = {checkInventory, checkCards, capture, localCheck, assertDistinc
 if (require.main === module) {
   const photosOnly = process.argv.includes('--photos-only');
   if (photosOnly) console.log('Preview check only. Deployment checks remain required.');
-  localCheck(checkInventory(undefined, photosOnly)).catch(error => { console.error(error); process.exitCode = 1; });
+  const ids = process.argv.includes('--previous') ? previousIds : undefined;
+  localCheck(checkInventory(ids, photosOnly)).catch(error => { console.error(error); process.exitCode = 1; });
 }

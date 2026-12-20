@@ -21,3 +21,81 @@ test('rotation and small colour changes are detected together', () => {
 test('two different photographs can share a size', () => {
   assert.doesNotThrow(() => assertDistinct([original,sample('other',false,30)]));
 });
+test('a reflected copy is still the same artwork', () => {
+  const flipped = sample('mirror',false,2);
+  flipped.pixels = flipped.pixels.map((_,j,pixels) => {
+    const row = Math.floor(j/96), col = Math.floor(j/3) % 32;
+    return pixels[row*96 + (31-col)*3 + j%3];
+  });
+  assert.throws(() => assertDistinct([original,flipped]), /may duplicate/);
+});
+
+const {baseline,previousIds,checkBatch} = require('../../studio/inventory.cjs');
+const verified = require('../verified-works.json');
+const fixture = Array.from({length:5}, (_,i) => ({
+  id:'DSC-900'+i, title:'Test '+i, description:'Test card '+i,
+  url:'https://www.iarcagallery.com/product-page/test-'+i,
+  inches:[40,50], native:[3200,4000], canvas:[1.016,1.27], provisional:true
+}));
+const registered = baseline.map(id => ({id}));
+const complete = [...registered,...fixture];
+
+test('the builder accepts exactly five additions to the intact baseline', () => {
+  assert.deepEqual(checkBatch(fixture,registered,verified,true), fixture.map(w => w.id));
+  assert.deepEqual(checkBatch(fixture,complete,verified), fixture.map(w => w.id));
+  assert.throws(() => checkBatch(fixture,registered,verified), /catalogue order/);
+  assert.throws(() => checkBatch(fixture.slice(1),complete,verified), /exactly five/);
+  assert.throws(() => checkBatch(fixture,complete.slice(1),verified), /catalogue order/);
+});
+test('a previous studio ID, duplicate ID or reused artist link fails before registration', () => {
+  const changed = change => [{...fixture[0],...change},...fixture.slice(1)];
+  assert.throws(() => checkBatch(changed({id:previousIds[0]}),registered,verified,true), /Duplicate artwork/);
+  assert.throws(() => checkBatch(changed({id:fixture[3].id}),registered,verified,true), /Duplicate artwork/);
+  for (const url of [verified[previousIds[0]].listing,fixture[2].url]) {
+    assert.throws(() => checkBatch(changed({url:url+'/?campaign=1#detail'}),registered,verified,true),
+      /already has an artist listing/);
+  }
+  assert.throws(() => checkBatch(changed({native:[4000,3200]}),registered,verified,true),
+    /disagree with the photograph/);
+});
+test('earlier native surfaces retain the same two inspection regions', () => {
+  const {metadata,regions} = require('../../studio/december-17-surfaces.json');
+  assert.deepEqual(Object.keys(metadata),previousIds);
+  assert.deepEqual(Object.keys(regions),previousIds);
+  for (const id of previousIds) {
+    assert(metadata[id].heightFields.D.heightRangeMM > 0);
+    for (const [i,key] of ['detail','detail2'].entries()) {
+      const [x,y,w,h] = regions[id][i+1][0], [u,v] = verified[id][key];
+      assert(x <= u && x+w >= u && y <= v && y+h >= v, id + ' old inspection point outside its atlas');
+    }
+  }
+});
+test('a surface with the wrong identity or a raised flat control cannot be promoted', () => {
+  const {checkNativeSurface} = require('./new-deployment.cjs');
+  const work = fixture[0];
+  const meta = {
+    title:work.title, tileSize:256, canvasSize:16384, maxLevel:6, imageWidth:11520, imageHeight:14400,
+    sourceW:1920, sourceH:2400, widthMM:1016, heightMM:1270, defaultHeightChannel:'D',
+    channels:['albedo','D'],heightFields:{D:{heightRangeMM:6}},
+    marks:[
+      {label:'Edge',indice:'A ridge casts a shadow',x:10,y:15,mm:2,local_mesh_peak_mm:2},
+      {label:'Wash',indice:'No flank or shadow',x:15,y:25,mm:0,strand_gain_mm:0}
+    ]
+  };
+  assert.doesNotThrow(() => checkNativeSurface(meta,work));
+  assert.throws(() => checkNativeSurface({...meta,title:'Another work'},work), /native title/);
+  assert.throws(() => checkNativeSurface({...meta,widthMM:1270},work), /registration/);
+  assert.throws(() => checkNativeSurface({...meta,marks:[meta.marks[0]]},work), /flat control/);
+  meta.marks[1].strand_gain_mm = 1;
+  assert.throws(() => checkNativeSurface(meta,work), /added a strand/);
+});
+test('a listing without physical dimensions requires explicit null and keeps its title', () => {
+  const unknown = {...fixture[0],title:'Heritage 35600',inches:null};
+  const items = [unknown,...fixture.slice(1)];
+  assert.doesNotThrow(() => checkBatch(items,registered,verified,true));
+  assert.equal(unknown.title,'Heritage 35600');
+  for (const inches of [undefined,[],[50],[50,null],[0,60],['50',60]]) {
+    assert.throws(() => checkBatch([{...unknown,inches},...fixture.slice(1)],registered,verified,true),
+      /invalid dimensions/);
+  }
+});

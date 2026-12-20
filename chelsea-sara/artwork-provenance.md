@@ -42,6 +42,18 @@ The following five photographs match the artist’s listings. The sizes below gi
 | [Giving Advice](https://www.iarcagallery.com/product-page/untitled-183) | DSC-7233 | 50 × 60 |
 | [Turning Point](https://www.iarcagallery.com/product-page/untitled-182) | DSC-7234 | 60 × 50 |
 
+## December 20 additions
+
+Each photograph matches a separate listing in the artist’s shop. The four confirmed sizes are given in width × height order. The listing for *Heritage 35600* gives no dimensions. The number in its title is retained as printed. All five digital models use the photographed proportions with a provisional 1.27 m long edge.
+
+| Painting | Studio ID | Canvas, in |
+| --- | --- | --- |
+| [Walking Through](https://www.iarcagallery.com/product-page/untitled-178) | DSC-7244 | 50 × 60 |
+| [Expands Horizons](https://www.iarcagallery.com/product-page/untitled-176) | DSC-7245 | 50 × 60 |
+| [Heritage 35600](https://www.iarcagallery.com/product-page/untitled-163) | DSC-7247 | Unconfirmed |
+| [World Of Dreams](https://www.iarcagallery.com/product-page/untitled-164) | DSC-7248 | 50 × 60 |
+| [Kind Of Laughter](https://www.iarcagallery.com/product-page/untitled-175) | DSC-7250 | 50 × 60 |
+
 ## Evidence and orientation
 
 - Studio sizes use the separate `canvas_m` fields in the five matching `Galerie/Livraison-V07-D/<id>/manifest.json` files, cross-checked against their hanging notes. The frame, preview scale and estimated 50-inch long sides were excluded. The bouquet’s 40 × 50 inch scale remains provisional.

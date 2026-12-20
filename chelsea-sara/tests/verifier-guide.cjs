@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const {chromium} = require('playwright');
 const catalogue = require('../catalogue.json');
 const verified = require('../verified-works.json');
+const records = require('../artwork-records.json');
 const url=process.argv[2];
 assert(url,'Pass the local or deployed gallery URL.');
 (async()=>{
@@ -22,7 +23,13 @@ assert(url,'Pass the local or deployed gallery URL.');
       await page.waitForFunction(()=>document.getElementById('card-photo').naturalWidth>0 && document.getElementById('card-thumb').naturalWidth>0);
       assert(await page.locator('#work-dialog').evaluate(n=>n.scrollWidth<=n.clientWidth));
       if(await page.isVisible('#card-source'))sources++;
-      if(await page.isVisible('#card-canvas')){sizes++;assert.match(await page.innerText('#card-canvas'),/ in$/);}
+      if (records[id]?.canvas === null) {
+        assert(await page.isVisible('#card-canvas'));
+        assert.equal(await page.innerText('#card-canvas'),'Dimensions unconfirmed');
+      } else if (await page.isVisible('#card-canvas')) {
+        sizes++;
+        assert.match(await page.innerText('#card-canvas'),/ in$/);
+      }
       if(id==='Pot-Study-Lines')assert.equal(title,'Still Life Nr6');
       if(id==='Night-In-Haven')assert.equal(title,'Night In Heaven');
       if(id==='DSC-7203')assert.equal(title,'Poem Expressed');

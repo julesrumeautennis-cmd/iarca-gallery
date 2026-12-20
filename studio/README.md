@@ -4,6 +4,12 @@ Run from the repository root alongside the original Iarca Studio workspace. If t
 
 `node studio/build-collection.cjs` builds the five photographic proofs using their existing 1,500 px photos and 460 px thumbnails. The builder refuses to replace a complete 3D surface with a proof. Use the [photo checks](../chelsea-sara/tests/new-checks.md) for this stage.
 
+## Preserve the installed collection
+
+The December 20 manifest is in [december-20.json](december-20.json). Each entry records the studio ID, original title, artist link, size in inches, registered photograph size, provisional canvas size in metres and a short visual description. Photograph and canvas dimensions are in width × height order. The model uses a provisional 1.27 m long edge and the photograph’s proportions. Artist dimensions appear separately on the card. If the artist’s listing omits the physical dimensions, set `inches` to `null`. The physical record then keeps `canvas` as `null` and the card reads “Dimensions unconfirmed”.
+
+The build checks the order of the previous 28 paintings and rejects reused identifiers or artist links before downloading any web package. [december.json](december.json) identifies the December 17 works. Their [surface metadata and motion regions](december-17-surfaces.json) supplement the 23 datasets in the original Studio installation. These values reproduce the December 17 viewer bundle byte for byte with the original build tools.
+
 ## Register one archive at a time
 
 With an authenticated GitHub CLI, use `node studio/build-collection.cjs --archive OWNER/REPO RELEASE_TAG`. This option checks the delivery receipt and downloads one web ZIP at a time. It verifies each file and removes the opening bundle before reading the next work. Temporary downloads are cleared on exit. The viewer, model and editable files stay in the archive. Continue with steps 3 and 4 below.

@@ -6,7 +6,10 @@ const fs = require('node:fs');
 const {chromium} = require('playwright');
 const [site, ...options] = process.argv.slice(2);
 const cache = options.find(arg => !arg.startsWith('--'));
-const additions = ['DSC-7208','DSC-7216','DSC-7230','DSC-7233','DSC-7234'];
+const {previousIds} = require('../../studio/inventory.cjs');
+const additions = options.includes('--previous') || options.includes('--reference') ? previousIds :
+  require('./new-collection.cjs').checkInventory().map(w => w.id);
+const touch = new Set(['DSC-7206','DSC-7216','DSC-7234',additions[1],additions[4]]);
 
 async function verify(browser, id, mobile) {
   const page = await browser.newPage({
@@ -71,7 +74,7 @@ async function verify(browser, id, mobile) {
     const after = await sample();
     const delta = after.reduce((sum,c,i) => sum + Math.abs(c-before[i]), 0) / (after.length*0.75);
     assert(delta > 0.1 && delta < 50, 'Grazing light must move and keep the paint readable.');
-    if (additions.includes(id) || options.includes('--reference')) {
+    if (additions.includes(id) || previousIds.includes(id) || options.includes('--reference')) {
       // Verify the rendered pixels on an actual raised passage under opposing lights.
       const mark = await page.locator('#zone option').evaluateAll(items =>
         items.filter(i => i.value !== 'whole').find(i => /[0-9] mm/.test(i.textContent))?.value);
@@ -125,7 +128,7 @@ async function verify(browser, id, mobile) {
     const selected = process.env.IARCA_CHECK_PAINTING;
     if (selected) assert(options.includes('--batch') && additions.includes(selected), 'Unexpected lighting target');
     const ids = selected ? [selected] : options.includes('--reference') ? ['DSC-7207'] :
-      options.includes('--batch') ? additions : [...previous,...additions];
-    for (const id of ids) await verify(browser, id, ['DSC-7206','DSC-7216','DSC-7234'].includes(id));
+      options.includes('--batch') || options.includes('--previous') ? additions : [...previous,...previousIds,...additions];
+    for (const id of ids) await verify(browser, id, touch.has(id));
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

@@ -57,6 +57,33 @@ function galleryURL(input) {
   return url.href;
 }
 
+// A reachable tile pyramid can still belong to the wrong artwork. Verify its
+// registered dimensions and the artist-specific raised and flat inspection points.
+function checkNativeSurface(meta, work) {
+  const {id,title,canvas} = work;
+  const {imageWidth,imageHeight,maxLevel,tileSize,marks,sourceW,sourceH} = meta;
+  assert.equal(meta.title, title, id + ' native title does not match the card');
+  assert.equal(tileSize, 256);
+  assert(Number.isInteger(maxLevel) && maxLevel > 0 && maxLevel <= 8);
+  assert.equal(meta.canvasSize, tileSize * 2 ** maxLevel);
+  assert([imageWidth,imageHeight].every(n => Number.isInteger(n) && n > 0 && n <= meta.canvasSize));
+  assert([sourceW,sourceH].every(n => Number.isInteger(n) && n > 0));
+  assert(Math.abs(imageWidth * canvas[1] / (imageHeight * canvas[0]) - 1) < .003 &&
+    [meta.widthMM,meta.heightMM].every((n,i) => Math.abs(n - canvas[i]*1000) < .1),
+    id + ' registration disagrees with the model proportions');
+  assert.equal(meta.defaultHeightChannel,'D');
+  assert(meta.channels.includes('D') && meta.channels.includes('albedo') && meta.heightFields.D.heightRangeMM > 0);
+  assert(Array.isArray(marks) && marks.some(m => m.mm > 0 && m.local_mesh_peak_mm > 0),
+    id + ' lacks a modeled raised landmark');
+  assert(marks.some(m => m.mm === 0), id + ' lacks a flat control');
+  for (const mark of marks) {
+    assert(mark.x >= 0 && mark.x < sourceW && mark.y >= 0 && mark.y < sourceH &&
+      mark.label?.trim() && mark.indice?.trim(), id + ' incomplete relief evidence');
+    if (mark.mm === 0)
+      assert.equal(mark.strand_gain_mm, 0, id + ' added a strand at flat control ' + mark.label);
+  }
+}
+
 async function checkViewer(browser, url, work) {
   const {id, hd, title} = work;
   const dataset = new URL(hd, url);
@@ -86,11 +113,7 @@ async function checkViewer(browser, url, work) {
     assert(read.ok(), id + ' missing native Tactum metadata');
     const meta = await read.json();
     const {imageWidth, imageHeight, maxLevel, tileSize} = meta;
-    assert.equal(tileSize, 256);
-    assert(Number.isInteger(maxLevel) && maxLevel > 0 && maxLevel <= 8);
-    assert.equal(meta.canvasSize, tileSize * 2 ** maxLevel);
-    assert([imageWidth, imageHeight].every(n => Number.isInteger(n) && n > 0 && n <= meta.canvasSize));
-    assert(meta.channels.includes('D') && meta.channels.includes('albedo') && meta.heightFields.D.heightRangeMM > 0);
+    checkNativeSurface(meta, work);
     const pack = page.waitForResponse(new URL('zoom/' + id + '.bin', url).href);
     const [document, bundle] = await Promise.all([
       page.goto(url + '#artwork/' + id + '/3d', {waitUntil: 'domcontentloaded'}), pack
@@ -170,9 +193,9 @@ async function run(url, selected) {
   } finally { await browser.close(); }
 }
 
-module.exports = {galleryURL, checkViewer};
+module.exports = {galleryURL, checkViewer, checkNativeSurface};
 if (require.main === module) {
-  const works = checkInventory();
+  const works = checkInventory(process.argv.includes('--previous') ? require('../../studio/inventory.cjs').previousIds : undefined);
   const id = process.env.IARCA_CHECK_PAINTING;
   const selected = id ? works.filter(work => work.id === id) : works;
   assert.equal(selected.length, id ? 1 : 5, 'Unexpected painting for deployment check');
