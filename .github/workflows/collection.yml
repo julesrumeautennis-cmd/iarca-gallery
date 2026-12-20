@@ -20,7 +20,7 @@ jobs:
   collection:
     if: github.event_name != 'deployment_status' || github.event.deployment_status.state == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     outputs:
       paintings: ${{ steps.inventory.outputs.paintings }}
     steps:
@@ -48,16 +48,16 @@ jobs:
           for test in chelsea-sara/tests/*.cjs studio/*.cjs; do node --check "$test"; done
       - name: Reject reused IDs and listings, renamed, rotated, reflected and recompressed duplicates
         run: node --test chelsea-sara/tests/new-distinct.cjs
-      - name: Verify the previous five cards and their motion and height maps
+      - name: Verify the previous ten cards and their motion and height maps
         run: node chelsea-sara/tests/new-collection.cjs --previous
       - name: Check full photographs and thumbnails on desktop and mobile
         run: node chelsea-sara/tests/new-collection.cjs --photos-only
       - name: Require complete artwork records, detail targets and motion atlases
         run: node chelsea-sara/tests/new-collection.cjs
-      - name: Identify the five new paintings for deployment checks
+      - name: Identify the fifteen new paintings for deployment checks
         id: inventory
         run: |
-          node -e "const works=require('./chelsea-sara/tests/new-collection.cjs').checkInventory(); console.log('paintings='+JSON.stringify(works.map(w=>w.id)))" >> "$GITHUB_OUTPUT"
+          node -e "const works=require('./chelsea-sara/tests/new-collection.cjs').checkInventory(); require('node:assert/strict').equal(new Set(works.map(w=>w.id)).size,15); console.log('paintings='+JSON.stringify(works.map(w=>w.id)))" >> "$GITHUB_OUTPUT"
       - name: Save review images
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

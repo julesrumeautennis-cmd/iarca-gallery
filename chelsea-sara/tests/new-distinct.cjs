@@ -32,22 +32,23 @@ test('a reflected copy is still the same artwork', () => {
 
 const {baseline,previousIds,checkBatch} = require('../../studio/inventory.cjs');
 const verified = require('../verified-works.json');
-const fixture = Array.from({length:5}, (_,i) => ({
-  id:'DSC-900'+i, title:'Test '+i, description:'Test card '+i,
+const fixture = Array.from({length:15}, (_,i) => ({
+  id:'DSC-'+(9000+i), title:'Test '+i, description:'Test card '+i,
   url:'https://www.iarcagallery.com/product-page/test-'+i,
   inches:[40,50], native:[3200,4000], canvas:[1.016,1.27], provisional:true
 }));
 const registered = baseline.map(id => ({id}));
 const complete = [...registered,...fixture];
 
-test('the builder accepts exactly five additions to the intact baseline', () => {
+test('the builder accepts exactly fifteen additions to the intact baseline', () => {
   assert.deepEqual(checkBatch(fixture,registered,verified,true), fixture.map(w => w.id));
   assert.deepEqual(checkBatch(fixture,complete,verified), fixture.map(w => w.id));
   assert.throws(() => checkBatch(fixture,registered,verified), /catalogue order/);
-  assert.throws(() => checkBatch(fixture.slice(1),complete,verified), /exactly five/);
+  assert.throws(() => checkBatch(fixture.slice(1),complete,verified), /exactly fifteen/);
   assert.throws(() => checkBatch(fixture,complete.slice(1),verified), /catalogue order/);
 });
 test('a previous studio ID, duplicate ID or reused artist link fails before registration', () => {
+  assert.throws(() => checkBatch([{...fixture[0],url:null}, ...fixture.slice(1)],registered,verified,true), /unidentified studio/);
   const changed = change => [{...fixture[0],...change},...fixture.slice(1)];
   assert.throws(() => checkBatch(changed({id:previousIds[0]}),registered,verified,true), /Duplicate artwork/);
   assert.throws(() => checkBatch(changed({id:fixture[3].id}),registered,verified,true), /Duplicate artwork/);
@@ -59,7 +60,10 @@ test('a previous studio ID, duplicate ID or reused artist link fails before regi
     /disagree with the photograph/);
 });
 test('earlier native surfaces retain the same two inspection regions', () => {
-  const {metadata,regions} = require('../../studio/december-17-surfaces.json');
+  const first = require('../../studio/december-17-surfaces.json');
+  const second = require('../../studio/december-20-surfaces.json');
+  const metadata = {...first.metadata, ...second.metadata};
+  const regions = {...first.regions, ...second.regions};
   assert.deepEqual(Object.keys(metadata),previousIds);
   assert.deepEqual(Object.keys(regions),previousIds);
   for (const id of previousIds) {

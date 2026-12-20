@@ -1,8 +1,8 @@
 // Build the portable collection from the original Studio sources without changing those sources.
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const batch = require('./december-20.json');
+const batch = require('./fifteen.json');
 const {checkBatch} = require('./inventory.cjs');
-const previousSurfaces = require('./december-17-surfaces.json');
+const previousSurfaces = [require('./december-17-surfaces.json'), require('./december-20-surfaces.json')];
 const workspace = path.resolve(process.env.IARCA_WORKSPACE || path.join(__dirname, '../..'));
 const src = path.join(workspace, 'Iarca - Chelsea/Studio/src');
 const site = path.resolve(__dirname, '../chelsea-sara');
@@ -19,9 +19,11 @@ const works = data(path.join(site, 'catalogue.json'));
 const verified = data(path.join(site, 'verified-works.json'));
 const metadata = data(path.join(src, 'zoom/metadata.json'));
 const regions = data(path.join(src, 'zoom/motion-regions.json'));
-// The original Studio installation predates the five December 17 viewers.
-Object.assign(metadata, previousSurfaces.metadata);
-Object.assign(regions, previousSurfaces.regions);
+// The original Studio installation predates the two five-work additions.
+for (const snapshot of previousSurfaces) {
+  Object.assign(metadata, snapshot.metadata);
+  Object.assign(regions, snapshot.regions);
+}
 checkBatch(batch, works, verified, true);
 const args = process.argv.slice(2);
 const fromRelease = args[0] === '--archive';
@@ -151,6 +153,7 @@ function adapt(name) {
   let code = read(path.join(src, name));
   if (name === 'catalogue.js') {
     code = edit(code, 'if (warm) warmArtwork(entry,source);', 'setCard(entry); if (warm && !entry.photoOnly) warmArtwork(entry,source);');
+    code = edit(code, 'link.hidden = !entry.listing;', "link.hidden = !entry.listing; if (!entry.listing) link.removeAttribute('href');");
     code = edit(code, 'entry.detail ?', 'entry.detail && !entry.photoOnly ?');
     // An explicit null means the listing has no verified physical dimensions.
     // Older catalogue records that omit canvas retain their original presentation.

@@ -1,4 +1,4 @@
-// Read-only smoke test. The deployed site must contain the same five works as the checkout.
+// Read-only smoke test. The deployed site must contain the same works as the checkout.
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -244,6 +244,6 @@ if (require.main === module) {
   const works = checkInventory(process.argv.includes('--previous') ? require('../../studio/inventory.cjs').previousIds : undefined);
   const id = process.env.IARCA_CHECK_PAINTING;
   const selected = id ? works.filter(work => work.id === id) : works;
-  assert.equal(selected.length, id ? 1 : 5, 'Unexpected painting for deployment check');
+  assert.equal(selected.length, id ? 1 : (process.argv.includes('--previous') ? 10 : 15), 'Unexpected painting for deployment check');
   run(galleryURL(process.argv[2]), selected).catch(error => { console.error(error); process.exitCode = 1; });
 }

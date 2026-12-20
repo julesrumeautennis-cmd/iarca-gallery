@@ -1,6 +1,6 @@
-# Five-painting release checks
+# Fifteen-painting release checks
 
-Run these commands from the repository root with Chrome and Playwright 1.65.2 available. Set `CAPTURE` to a local directory to keep review images. The [December 20 manifest](../../studio/december-20.json) identifies the new works. The checks require all 28 earlier paintings in their original order followed by the five additions.
+Run these commands from the repository root with Chrome and Playwright 1.65.2 available. Set `CAPTURE` to a local directory to keep review images. The [current manifest](../../studio/fifteen.json) identifies the new works. The checks require all 33 earlier paintings in their original order followed by the fifteen additions.
 
 1. Run `node chelsea-sara/tests/new-collection.cjs --photos-only` during preparation. This checks the 1,500 px photographs and 460 px thumbnails, their composition, and phone and desktop navigation. This partial check cannot clear a release.
 2. Run `node chelsea-sara/tests/new-collection.cjs` before merging. It also requires dimensions, separate detail targets, full-screen previews, and the colour and height maps used for camera movement.
@@ -8,14 +8,14 @@ Run these commands from the repository root with Chrome and Playwright 1.65.2 av
 
 4. Run `node chelsea-sara/tests/verifier-eclairage.cjs "$GALLERY_URL" --batch` to check each new standalone viewer. It verifies adjacent tile textures, both shadow states, the visible paint under opposite lamps and the actual lamp angles. Set `CAPTURE` to retain the paired lighting images.
 
-The duplicate guard compares all 528 pairs of thumbnails in four orientations and their reflections. It also checks for repeated identifiers, reused image paths and artist links with altered tracking parameters. Run `node --test chelsea-sara/tests/new-distinct.cjs` to test these checks and the inspection coordinates for the earlier five works.
+The duplicate guard compares all 1,128 pairs of thumbnails in four orientations and their reflections. It also checks for repeated identifiers, reused image paths and artist links with altered tracking parameters. Run `node --test chelsea-sara/tests/new-distinct.cjs` to test these checks and the inspection coordinates for the earlier five works.
 
-Use `--previous` with the card, deployment or lighting commands to retest the December 17 works. The workflow checks their cards, motion atlases and height maps on every push.
+Use `--previous` with the card, deployment or lighting commands to retest the ten previous additions. The workflow checks their cards, motion atlases and height maps on every push.
 
 On GitHub Actions, the test browser retains the 3D canvas drawing buffer and reads the rendered pixels directly. This avoids stalled compositor screenshots on software rendering. Each frame must show opaque paint in the central 240 × 240 pixels. The two rendered details must differ and both must load the expected highest-resolution tiles. The gallery code and its WebGL settings remain unchanged. The card tests use complete browser screenshots. With `CI` unset the 3D checks also capture the full interface.
 
 The **Iarca collection checks** workflow tests pull requests and pushes. A successful GitHub deployment event or a manual run with the root Vercel URL includes steps 3 and 4. Select the revision being tested when running manually. Production promotion is separate. The workflow has read-only repository access and retains screenshots for seven days. No Vercel tokens or private archive credentials are needed.
 
-The inventory check supplies the five IDs to the deployment matrix. Each painting has separate viewer and lighting jobs with independent time limits. Each job sets `IARCA_CHECK_PAINTING` and rejects an unknown ID. With the variable unset, both deployment commands still check all five works. The viewer job requires the three card layouts, the 3D view and both details. The lighting job requires both opposing lamp captures.
+The inventory check supplies the fifteen IDs to the deployment matrix. Each painting has separate viewer and lighting jobs with independent time limits. Each job sets `IARCA_CHECK_PAINTING` and rejects an unknown ID. With the variable unset, both deployment commands still check all fifteen works. The viewer job requires the three card layouts, the 3D view and both details. The lighting job requires both opposing lamp captures.
 
 On software-rendered CI jobs, a detail fails after six minutes without a new full-resolution tile for that artwork, or after fifteen minutes total. A failed target response ends the check immediately. Successfully decoding both precise target tiles and checking the rendered frame are still required. Local browser checks keep the one-minute limit.

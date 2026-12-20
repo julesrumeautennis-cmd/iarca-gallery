@@ -17,7 +17,7 @@ function checkInventory(ids, photosOnly = false) {
   assert.equal(byId.size, works.length, 'Duplicate catalogue identifier');
   for (const id of baseline) assert(byId.has(id), 'Missing artwork ' + id);
   if (!ids) {
-    const batch = require('../../studio/december-20.json');
+    const batch = require('../../studio/fifteen.json');
     ids = checkBatch(batch, works, verified);
     for (const {id,title,description,inches,url,canvas} of batch) {
       const entry = byId.get(id);
@@ -39,6 +39,11 @@ function checkInventory(ids, photosOnly = false) {
   }
   for (const id of ids) {
     const listing = verified[id]?.listing;
+    if (listing === null && id === 'DSC-7274') {
+      assert.equal(records[id].title, id);
+      assert.equal(verified[id].inches, null);
+      continue;
+    }
     assert(listing && works.filter(w => verified[w.id]?.listing === listing).length === 1,
       id + ' must have its own artist listing');
   }
@@ -215,6 +220,11 @@ async function checkCards(browser, url, selected) {
         assert.equal(await page.innerText('#card-canvas'), work.inches === null ?
           'Dimensions unconfirmed' : work.inches.join(' × ') + ' in');
         if (work.listing) assert.equal(await page.getAttribute('#card-source', 'href'), work.listing);
+        else {
+          assert.equal(work.id, 'DSC-7274');
+          assert.equal(await page.isVisible('#card-source'), false);
+          assert.equal(await page.getAttribute('#card-source', 'href'), null);
+        }
         assert(await page.evaluate(() => {
           const dialog = document.querySelector('#work-dialog'), img = document.querySelector('#card-photo');
           const fits = selector => {

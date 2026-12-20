@@ -9,7 +9,7 @@ const cache = options.find(arg => !arg.startsWith('--'));
 const {previousIds} = require('../../studio/inventory.cjs');
 const additions = options.includes('--previous') || options.includes('--reference') ? previousIds :
   require('./new-collection.cjs').checkInventory().map(w => w.id);
-const touch = new Set(['DSC-7206','DSC-7216','DSC-7234',additions[1],additions[4]]);
+const touch = new Set(['DSC-7206','DSC-7216','DSC-7234',...additions.filter((_, i) => i % 3 === 1)]);
 
 async function verify(browser, id, mobile) {
   const page = await browser.newPage({

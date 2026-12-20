@@ -1,7 +1,7 @@
 // Apply the tested gallery lighting to a standalone viewer extracted from the studio archive.
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const {createHash} = require('node:crypto');
-const batch = [...require('./december.json'), ...require('./december-20.json')];
+const batch = [...require('./december.json'), ...require('./december-20.json'), ...require('./fifteen.json')];
 const bundle = 'assets/index-Bm_7wmz_.js';
 const original = '9ca4e478f17182d5f2544f49a592c1c3bc85b779e941da799aeeaa6e5d63536d';
 const approved = '10d8d487b6bef14b466c6d3acae9fc09ecd70637320b6abe7fd36921c04e510a';
