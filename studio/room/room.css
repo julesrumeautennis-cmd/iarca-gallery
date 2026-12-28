@@ -1,0 +1,173 @@
+/* The gallery title is the way out. Leave the two 44px tool groups intact. */
+#room-mount .gt-name { border-left: none; padding: 0 }
+#room-mount .gt-home { padding-inline: 17px; color: inherit; text-decoration: none; border-radius: 99px }
+#room-mount .gt-name a:hover { background-color: #2620150c }
+#room-mount .gt-tools :is(.gt-help-trigger,.gt-exit) { white-space: nowrap }
+#room-mount .axd-btn:is(.axd-btn--secondary,.axd-btn--ghost) { --axd-fg: #111114 }
+#room-mount .gt-title, #room-mount .gt-tile__title { text-transform: none }
+#room-mount .gt-help-clip { overflow-y: auto; max-height: calc(100dvh - 100px) }
+#room-mount .gt-sheet__body, #room-mount .gt-grid > li { min-width: 0 }
+#room-mount .gt-sheet__more[open] { max-height: 36dvh; overflow-y: auto }
+#room-mount .gt-menu__works button { text-transform: none }
+#room-mount .gt-sheet__body, #room-mount .gt-tile__title { overflow-wrap: anywhere }
+#room-mount .gt-walk { text-align: center }
+@media (max-width: 740px) {
+  #room-mount .gt-home { padding-inline: 10px }
+  #room-mount .gt-sheet .gt-actions > * { min-width: min-content }
+  #room-mount .gt-help { text-align: left }
+  #room-mount .gt-collection__head { padding-top: max(14px,env(safe-area-inset-top)) }
+}
+@media (max-width: 377px) {
+  #room-mount .gt-top { gap: 2px; left: 6px; right: 6px }
+  #room-mount .gt-home { padding-inline: 6px }
+  #room-mount .afx-hud-toggle { font-size: 13px; padding-inline: 9px }
+  #room-mount .gt-name { font-size: 12px }
+}
+@media (max-width: 323px) {
+  #room-mount .gt-top { gap: 1px; left: 3px; right: 3px }
+  #room-mount .gt-name { font-size: 11px }
+  #room-mount .gt-home, #room-mount .afx-hud-toggle { padding-inline: 5px }
+}
+/* The native inspector remains available to the homepage and shared artwork links.
+   In the room its camera is driven by the inspection rail below. */
+#collection-preview.in-room {
+  --side: clamp(14px,2.5vw,36px);
+  --top: max(22px,env(safe-area-inset-top));
+  font: 400 16px/1.2 RoomInter,sans-serif;
+  -webkit-font-smoothing: antialiased;
+  background: radial-gradient(ellipse at 38% 30%, #fcfbf7, #edeae4);
+}
+#collection-preview.in-room [data-inspection] {
+  visibility: hidden;
+  pointer-events: none;
+  height: 50px;
+  bottom: 24px;
+}
+#collection-preview.in-room .preview-back,
+.ia-navigation button, .ia-scale button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 46px;
+  min-height: 44px;
+  min-width: 46px;
+  border-radius: 99px;
+  background: #fcfaf5e8;
+  color: #242323;
+  font: 400 14px/1.2 RoomInter,sans-serif;
+  box-shadow: 0 0 0 1px #1111140a,0 6px 24px #221d1814;
+}
+#collection-preview.in-room .preview-back {
+  position: fixed;
+  top: var(--top);
+  left: var(--side);
+  padding-inline: 15px;
+  background: #17191e;
+  color: #faf8f4;
+  border: 1px solid #8c919a;
+  text-transform: none;
+}
+#collection-preview.in-room .preview-back svg { display: none }
+.ia-navigation { position: fixed; top: var(--top); right: var(--side); display: flex; gap: 6px }
+.ia-title {
+  position: fixed;
+  top: var(--top);
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 340px);
+  min-height: 46px;
+  display: grid;
+  align-items: center;
+  text-align: center;
+  font: 500 21px/1.18 RoomInter,sans-serif;
+  letter-spacing: -.04em;
+  color: #23221f;
+  text-transform: lowercase;
+  pointer-events: none;
+  text-shadow: 0 1px 5px #fff,0 0 16px #fff;
+}
+.ia-actions {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  right: var(--side);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  color: #23221f;
+  border-radius: 26px;
+  background: #fcfaf5ed;
+  box-shadow: 0 0 0 1px #1111140a,0 6px 24px #221d1814;
+  backdrop-filter: blur(18px);
+}
+.in-room:has([data-inspection][hidden]) .ia-actions { visibility: hidden }
+.ia-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 10px;
+  min-width: 104px;
+  min-height: 44px;
+  font: 450 14px/1.18 RoomInter,sans-serif;
+  letter-spacing: -.02em;
+  text-transform: lowercase;
+  border-radius: 99px;
+  transition: background .2s, color .2s;
+}
+.ia-action:hover, .ia-navigation button:hover { background: #e4e0d9 }
+.ia-action[aria-pressed=true] { background:#232321; color:#fff }
+.ia-scale { width:min(660px,94%); max-height:90dvh; margin:auto; padding:20px; border:0; border-radius:24px; background:#faf8f3; color:#232524 }
+.ia-scale::backdrop { background:#19161b66 }
+.ia-scale h2 { font-size:20px; font-weight:550; margin:9px 0 22px; letter-spacing:-.03em }
+.ia-scale button { float:right; padding-inline:16px }
+.ia-scale svg { display:block; width:100%; max-height:56dvh; border-radius:12px }
+.ia-scale p { margin-bottom:0; line-height:1.55; font-size:14px }
+@media (max-width: 799px) and (min-height: 521px) {
+  #collection-preview.in-room { --top: max(12px,env(safe-area-inset-top)); --side: 12px }
+  .ia-title { top: calc(var(--top) + 52px); max-width: 90%; min-height: 36px; font-size: 17px }
+  .ia-actions {
+    top: auto;
+    bottom: max(12px,env(safe-area-inset-bottom));
+    right: 8px;
+    left: 8px;
+    transform: none;
+    flex-direction: row;
+    padding: 4px;
+    gap: 1px;
+  }
+  .ia-action { flex-direction: column; font-size: 12px; min-height: 54px; min-width: 0; gap: 5px; padding: 4px 1px; white-space: nowrap; border-radius: 22px }
+  .axd.room-painting[data-iarca-painting] .iarca-painting__details { bottom: max(84px,calc(env(safe-area-inset-bottom) + 72px)) }
+  #collection-preview.in-room [data-inspection] { bottom: 80px }
+}
+@media (max-height: 520px) {
+  #collection-preview.in-room { --top: max(7px,env(safe-area-inset-top)); --side:max(9px,env(safe-area-inset-right)) }
+  .ia-actions { top: auto; transform:none; bottom: 7px; padding: 3px }
+  .ia-action { font-size: 13px; gap: 6px; min-height: 44px; min-width: 90px }
+  .ia-title { min-height:44px; font-size:15px; max-width:calc(100% - 260px) }
+  .axd.room-painting[data-iarca-painting] .iarca-painting__details { bottom:8px }
+  #collection-preview.in-room [data-inspection] { bottom: 6px }
+}
+@media (max-width: 350px) { .ia-action { font-size: 11px } }
+
+#collection-preview.in-room canvas, #collection-preview.in-room .preview-cover {
+  filter: drop-shadow(0 4px 9px #2c201636) drop-shadow(10px 20px 24px #291b1538);
+}
+#collection-preview.in-room .preview-cover {
+  inset: min(178px,19.7dvh) 0 calc(min(178px,19.7dvh) + 24px);
+  max-height: calc(100dvh - min(356px,39.4dvh) - 24px);
+  max-width: calc(100vw - 320px);
+}
+@media (max-width:799px) and (min-height:521px) {
+  #collection-preview.in-room .preview-cover {
+    inset: clamp(112px,18.7dvh,165px) 0 140px;
+    max-height: calc(100dvh - clamp(112px,18.7dvh,165px) - 140px);
+    max-width: calc(100vw - 32px);
+  }
+}
+@media (max-height:520px) {
+  #collection-preview.in-room .preview-cover { inset:57px 0 63px; max-height:calc(100dvh - 120px); max-width:calc(100vw - 224px) }
+}
+#collection-preview.in-room:has(.viewer-error:not([hidden])) .iarca-painting__details { display:none }

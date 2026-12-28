@@ -1,16 +1,11 @@
 const assert = require('node:assert/strict');
-const {chromium} = require('playwright');
 const catalogue = require('../catalogue.json');
 const verified = require('../verified-works.json');
 const records = require('../artwork-records.json');
-const url=process.argv[2];
-assert(url,'Pass the local or deployed gallery URL.');
-(async()=>{
-  const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']});
-  try{
-    const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
-    const errors=[];page.on('pageerror',e=>errors.push(e.message));
-    page.setDefaultTimeout(40000);
+async function phoneGuide({open,url,live,capture}) {
+  const page = await open(390,844);
+  try {
+    await page.addInitScript(() => Object.defineProperty(navigator,'connection',{value:{saveData:true}}));
     await page.goto(url,{waitUntil:'domcontentloaded'});
     const works=await page.locator('.work-tile').evaluateAll(xs=>xs.map(x=>[x.dataset.work,x.querySelector('.work-title').textContent]));
     assert.deepEqual(works.map(([id]) => id), catalogue.map(w => w.id));
@@ -38,36 +33,99 @@ assert(url,'Pass the local or deployed gallery URL.');
     assert.equal(sources,catalogue.filter(w => verified[w.id]?.listing).length);
     assert.equal(sizes,catalogue.filter(w => verified[w.id]?.inches).length);
     console.log(works.length, 'labels and images verified,', sources, 'artist links and', sizes, 'documented sizes.');
-    await page.tap('#enter-gallery');await page.waitForSelector('#welcome-tip');
-    assert.match(await page.innerText('#walk-cue'),/Swipe/);
-    await page.tap('#room-help');await page.waitForSelector('#visit-guide[open]');
+    await page.tap('#enter-gallery');
+    await page.waitForSelector('.gt-start');
+    assert.equal(await page.locator('.gt-home').innerText(),'Iarca Gallery');
+    assert(!/artefax/i.test(await page.locator('#room-mount').innerHTML()));
+    await page.tap('.gt-help-trigger');
+    await page.waitForSelector('.gt-help[aria-hidden=false]');
+    assert.match(await page.innerText('.gt-help'),/pinch to zoom/i);
+    await page.tap('.gt-help button');
+    await page.tap('.gt-menu__places button:last-child');
+    await page.waitForSelector('#gt-menu-help');
+    assert.match(await page.innerText('#gt-menu-help'),/21 stops/);
     await page.keyboard.press('Escape');
-    await page.tap('#welcome-tip button');
-    const total=await page.getAttribute('#gallery-progress','aria-valuemax');
-    await page.tap('#tour-step');await page.waitForFunction(n=>document.querySelector('#tour-count').innerText==='1 / '+n,total);
-    assert(await page.isVisible('#stop-tip'));
-    await page.tap('#tour-view');await page.waitForSelector('#work-dialog[open]');
-    await page.tap('#card-view');await page.waitForSelector('#detail-view');
-    await page.tap('#detail-view');await page.waitForSelector('#reset-view:enabled');
-    await page.tap('.preview-back');await page.waitForSelector('#collection-preview',{state:'hidden'});
-    await page.tap('#card-close');await page.waitForSelector('#work-dialog',{state:'hidden'});
-    assert.equal(await page.innerText('#tour-count'),'1 / '+total);
-    await page.tap('#tour-step');await page.waitForFunction(n=>document.querySelector('#tour-count').innerText==='2 / '+n,total);
-    await page.tap('#tour-prev');await page.waitForFunction(n=>document.querySelector('#tour-count').innerText==='1 / '+n,total);
-    assert(!await page.isVisible('#stop-tip'));
-    const pos=await page.evaluate(()=>info().position);
-    await page.tap('#tour-exit');assert.deepEqual(await page.evaluate(()=>info().position),pos);
-    await page.tap('#browse-works');await page.tap('#enter-gallery');
-    assert(!await page.isVisible('#welcome-tip'));
-    await page.tap('#room-help');await page.waitForSelector('#visit-guide[open]');await page.tap('#visit-guide button');
-    console.log('Hints, Help, 3D details, 3D Back, mobile Previous and return visit verified.');
-    await page.tap('#browse-works');await page.tap('[data-work="Night-In-Haven"]');await page.tap('#card-view');
-    await page.waitForSelector('#detail-view');
-    await page.keyboard.press('ArrowLeft');
-    assert(await page.isVisible('#collection-preview'));
-    await page.tap('.preview-back');await page.waitForSelector('#collection-preview',{state:'hidden'});
-    assert.equal(await page.innerText('#card-title'),'Night In Heaven');
-    await page.tap('#card-close');assert.deepEqual(errors,[]);
-    console.log('Collection and gallery shared hints. Escape, touch and Back passed.');
-  }finally{await browser.close();}
-})().catch(e=>{console.error(e);process.exitCode=1});
+    await page.tap('.gt-start');
+    await page.waitForSelector('.gt-stop');
+    for (const [width,height] of [[320,568],[360,780],[844,390],[390,844]]) {
+      await page.setViewportSize({width,height});
+      await page.evaluate(()=>document.fonts.ready);
+      const issues = await page.evaluate(() => {
+        const controls = [...document.querySelectorAll('.gt-top button, .gt-top a, .gt-stop button, .gt-stop a')]
+          .filter(e=>e.getClientRects().length && getComputedStyle(e).visibility==='visible' && !e.closest('[inert]'));
+        return controls.filter(e => {
+          const r=e.getBoundingClientRect();
+          return r.left<-.5 || r.top<-.5 || r.right>innerWidth+.5 || r.bottom>innerHeight+.5 ||
+            r.height<43.5 || r.width<43.5 || !e.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+        }).map(e=>[e.className,e.outerHTML.slice(0,120),JSON.stringify(e.getBoundingClientRect())]);
+      });
+      assert.deepEqual(issues,[],'Off-screen or obscured touch targets at '+width+': '+JSON.stringify(issues));
+    }
+    await capture(page,'tour-phone');
+    await page.tap('.gt-stop .gt-actions button:last-child');
+    await page.waitForURL('**/#stop-2');
+    await page.tap('.gt-actions [aria-label="Previous"]');
+    await page.waitForURL('**/#stop-1');
+    await page.tap('.gt-tools [aria-label^="Collection"]');
+    await page.waitForSelector('.gt-grid');
+    await page.locator('.gt-tile').first().tap();
+    await page.waitForSelector('.gt-sheet');
+    await page.tap('.gt-sheet summary');
+    assert.match(await page.innerText('.gt-sheet'),/Acrylic graffiti/);
+    await page.tap('.gt-sheet summary');
+    await page.getByRole('button',{name:/see it on the wall/i}).tap();
+    await page.waitForURL('**/#stop-1');
+    if (live) {
+      await page.tap('.gt-stop [data-inspect]');
+      await page.waitForSelector('.ia-action');
+      const rail = page.locator('.ia-actions');
+      const details = page.locator('.iarca-painting__details');
+      const button = await details.boundingBox(), tools = await rail.boundingBox();
+      assert(button.y + button.height < tools.y,'Phone rail overlaps Painting details');
+      await capture(page,'inspection-phone');
+      await details.tap();
+      await page.waitForSelector('.iarca-painting__panel[open]');
+      await page.tap('.iarca-painting__hide');
+      await rail.getByText('Real size',{exact:true}).tap();
+      await page.waitForSelector('.ia-scale[open] svg');
+      assert.match(await page.innerText('.ia-scale'),/162.6 by 254 cm/);
+      await page.keyboard.press('Escape');
+      await rail.getByText('Tilt',{exact:true}).tap();
+      await page.waitForSelector('#tilt-view[aria-pressed=true]',{state:'attached'});
+      await rail.getByText('Full view',{exact:true}).tap();
+      await page.waitForSelector('#reset-view:disabled',{state:'attached'});
+      await rail.getByText('Details',{exact:true}).tap();
+      await page.waitForSelector('#reset-view:enabled',{state:'attached'});
+      await page.waitForFunction(()=>Number(document.querySelector('[data-inspection]').dataset.hdLevel)>3);
+      await rail.getByText('Ask',{exact:true}).tap();
+      assert.equal(await page.getAttribute('.iarca-painting__panel[open] details[open] a','href'),verified['Night-In-Haven'].listing);
+      await page.keyboard.press('Escape');
+      await page.tap('.preview-back');
+      await page.waitForSelector('#collection-preview',{state:'hidden'});
+      assert.equal(new URL(page.url()).hash,'#stop-1');
+      assert.equal(await page.innerText('.gt-title'),'Night In Heaven');
+      await page.goForward();
+      await page.waitForSelector('.ia-action');
+      await page.goBack();
+      await page.waitForSelector('#collection-preview',{state:'hidden'});
+      await page.tap('.gt-tools [aria-label^="Collection"]');
+      await page.locator('.gt-tile').first().tap();
+      await page.tap('.gt-sheet [data-inspect]');
+      await page.waitForSelector('.ia-action');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#collection-preview',{state:'hidden'});
+      assert.equal(new URL(page.url()).hash,'#work-Night-In-Haven');
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('Escape');
+      await page.waitForURL('**/#stop-1');
+    }
+    await page.tap('.gt-home');
+    await page.waitForSelector('#enter-gallery');
+    await page.tap('#enter-gallery');
+    await page.waitForSelector('.gt-start');
+    assert.equal(await page.locator('.gt-top').count(),1);
+    console.log('Touch targets, Help, painting sheets, Previous and repeat visit passed.');
+  } finally { await page.close(); }
+}
+module.exports = phoneGuide;
+if (require.main === module) require('./new-room.cjs').check([phoneGuide]);

@@ -1,74 +1,90 @@
 const assert = require('node:assert/strict');
-const {chromium}=require('playwright');
-const layout={works:require('../catalogue.json').filter(work=>work.room)};
-(async()=>{
- const target=process.argv[2];
- assert(target,'Pass the gallery URL.');
- const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader','--allow-file-access-from-files']});
- try{
-  const page=await browser.newPage({viewport:{width:1380,height:940}});
-  const errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
-  page.on('requestfailed',r=>{if(r.failure()?.errorText!=='net::ERR_ABORTED')console.error(r.failure()?.errorText,r.url())});
-  page.on('console',m=>{if(m.type()==='error') errors.push(m.text())});
-  await page.goto(target.split('#')[0]+'#sara');
-  await page.waitForFunction(()=>window.ready,null,{timeout:150000});
-  assert.equal(await page.locator('#label').textContent(),'Sara Hildén');
-  const menu=page.locator('#visit-menu');
-  async function showMenu(){if(!await menu.evaluate(el=>el.open))await menu.locator('summary').click();}
-  await showMenu();
-  const lamp=page.locator('#lamp');
-  assert.equal(await lamp.textContent(),'Pendant on');
-  await lamp.click();assert.equal(await lamp.textContent(),'Pendant off');
-  await lamp.click();
-  const installed=await page.evaluate(()=>window.installedWorks);
-  assert.equal(installed.length,layout.works.length);
-  const works=await page.evaluate(()=>window.iarcaCatalogue.filter(w=>w.room));
-  assert.equal(works.length,installed.length);
-  for(const work of works) {
-    const model=installed.find(m=>m.id===work.id);
-    for(const axis of [0,1]){
-      assert(Math.abs(model.dimensions[axis]-work.canvas[axis]-.017)<.0004,work.id+' border');
-      assert(Math.abs(work.frame[axis]-model.dimensions[axis])<.0004,work.id+' label');
-    }
-    assert(!/garden wall|stone wall|alcove/i.test(work.wall));
-    if(work.id==='Pot-Study-Lines')assert.equal(model.anchor[0],6.297);
-    if(work.id==='Night-In-Haven')assert.equal(model.anchor[0],0);
+
+async function places({open,url,live,capture,catalogue}) {
+  const page = await open(1360,840);
+  const loaded = new Set();
+  page.on('response', r => {
+    const model = new URL(r.url()).pathname.match(/\/room\/([^/]+)\.glb$/);
+    if (model && r.ok()) loaded.add(model[1]);
+  });
+  const canvas = page.locator('.afx-tour-canvas');
+  async function ready(name) {
+    if (live) await page.waitForFunction(label => document.querySelector('.afx-tour-canvas')
+      ?.getAttribute('aria-label')?.includes('now in '+label),name);
   }
-  const names=await page.locator('#work-selector option').allTextContents();
-  for(const name of ['Gallery window','Garden window','Stone wall'])assert(!names.includes(name));
-  for(const name of ['Roof glazing','Opaline pendant','Long gallery']){
-    await showMenu();await page.selectOption('#work-selector',{label:name});
-    assert.equal(await page.locator('#label').textContent(),name);
+  async function navigation() {
+    await page.click('.gt-help-trigger');
+    await page.click('.gt-help button');
+    await page.waitForSelector('#gt-menu');
   }
-  await showMenu();await page.getByRole('button',{name:'Sara Hildén',exact:true}).click();
-  await showMenu();await page.locator('#compare').click();
-  assert(await page.locator('#stage').evaluate(n=>n.classList.contains('portrait')));
-  assert(await page.locator('#ref').evaluate(n=>n.dataset.active==='sara'));
-  await page.locator('#range').fill('43');
-  assert((await page.locator('#ref').evaluate(n=>n.style.clipPath)).includes('57%'));
-  await showMenu();await page.locator('#compare').click();
-  const passage=page.getByRole('button',{name:'Passage',exact:true});
-  const wheel=async delta=>{await page.locator('#scene').dispatchEvent('wheel',{deltaY:delta,cancelable:true,bubbles:true})};
-  await showMenu();await passage.click();
-  for(let i=0;i<5;i++) await wheel(-180);
-  const inside=await page.evaluate(()=>info().position);
-  assert(inside[2]>24,JSON.stringify(inside));
-  for(let i=0;i<5;i++) await wheel(180);
-  assert((await page.evaluate(()=>info().position))[2]<22);
-  // A visitor standing to the side of the opening must meet the solid rear wall.
-  await showMenu();await page.selectOption('#work-selector','9');
-  for(let i=0;i<12;i++) await wheel(-180);
-  const wall=await page.evaluate(()=>info().position);
-  assert(wall[2]<22.1 && wall[2]>21.7,JSON.stringify(wall));
-  // The door can also be used at walking speed on a narrow touch viewport.
-  await page.setViewportSize({width:390,height:844});
-  await showMenu();await passage.click(); for(let i=0;i<5;i++) await wheel(-170);
-  assert((await page.evaluate(()=>info().position))[2]>24);
-  await showMenu();await page.getByRole('button',{name:'Sara Hildén',exact:true}).click();await showMenu();await page.locator('#compare').click();
-  assert(await page.locator('#ref').isVisible());
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  assert.deepEqual(errors,[]);
-  console.log(JSON.stringify({target,works:layout.works.length,inside,blockedAt:wall,passed:[layout.works.length+' slim frames','both passage directions','solid wall','portrait comparison','mobile','direct entry']}));
- }finally{await browser.close()}
-})().catch(error=>{console.error(error);process.exitCode=1});
+  await page.goto(url+'#sara',{waitUntil:'domcontentloaded'});
+  await page.waitForSelector('.gt-exit');
+  await ready('Sara Hildén');
+  assert.equal(new URL(page.url()).hash,'#sara');
+  await capture(page,'tour-sara');
+  await navigation();
+  await page.getByRole('button',{name:/^chelsea$/i}).click();
+  await ready('Chelsea');
+  await page.click('.gt-exit');
+  await page.waitForURL('**/#chelsea');
+  await page.click('.afx-hud-toggle');
+  assert(!await page.locator('.gt-start').isVisible());
+  assert.equal(await page.getAttribute('.afx-hud-toggle','aria-label'),'Show HUD');
+  await page.click('.afx-hud-toggle');
+  assert(await page.locator('.gt-start').isVisible());
+  if (live) {
+    // At the entrance, aim at the painting on the far wall, then walk away.
+    await canvas.hover({position:{x:680,y:484}});
+    await page.waitForFunction(()=>document.querySelector('.afx-tour-canvas').style.cursor==='pointer');
+    await page.mouse.click(680,484);
+    await page.waitForURL('**/#stop-1');
+    await page.waitForFunction(()=>performance.getEntriesByType('resource').some(e=>e.name.includes('/room/Night-In-Haven.glb')));
+    assert(loaded.has('Night-In-Haven'));
+    await canvas.focus();
+    await page.keyboard.press('w');
+    await page.waitForURL('**/#walk');
+    assert.match(await page.innerText('.gt-start'),/resume tour/i);
+    await page.mouse.click(680,420);
+    await page.waitForSelector('.gt-walk');
+    await page.getByRole('button',{name:/tour from here/i}).click();
+    await page.waitForURL('**/#stop-1');
+    await page.click('.gt-actions [aria-label="Entrance"]');
+    await page.waitForURL('**/#chelsea');
+    await page.mouse.click(570,680);
+    await page.waitForURL('**/#walk');
+    await page.mouse.wheel(0,-120);
+    await page.mouse.move(640,420);
+    await page.mouse.down();
+    await page.mouse.move(760,435,{steps:4});
+    await page.mouse.up();
+    assert.equal(new URL(page.url()).hash,'#walk');
+  }
+  await navigation();
+  await page.click('.gt-menu__works summary');
+  assert.equal(await page.locator('.gt-menu__works li').count(),catalogue.length);
+  for (const [i,work] of catalogue.entries()) {
+    const row = page.locator('.gt-menu__works li').nth(i);
+    if (work.room) assert.equal(await row.locator('button').count(),1);
+    else assert.equal(await row.locator('a').getAttribute('data-inspect'),work.id);
+  }
+  await page.locator('.gt-menu__works button').first().click();
+  await page.waitForURL('**/#stop-1');
+  await page.click('.gt-tools [aria-label^="Collection"]');
+  await page.waitForSelector('.gt-grid');
+  await page.locator('.gt-tile').last().click();
+  await page.waitForURL('**/#work-'+catalogue.at(-1).id);
+  assert.equal(await page.locator('.gt-sheet [data-inspect]').getAttribute('data-inspect'),catalogue.at(-1).id);
+  assert(!/see it on the wall/i.test(await page.innerText('.gt-sheet')));
+  await page.keyboard.press('Escape');
+  await page.waitForURL('**/#collection');
+  await page.keyboard.press('Escape');
+  await page.waitForURL('**/#stop-1');
+  await page.click('.gt-home');
+  await page.waitForSelector('#enter-gallery');
+  assert.equal(await page.locator('.afx-tour-canvas').count(),0);
+  assert.equal(await page.locator('.work-tile').count(),catalogue.length);
+  await page.close();
+  console.log('Both entrances, navigation, room selection, HUD, collection-only works and return passed.');
+}
+module.exports = places;
+if (require.main === module) require('./new-room.cjs').check([places]);

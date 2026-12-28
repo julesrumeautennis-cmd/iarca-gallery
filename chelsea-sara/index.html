@@ -337,40 +337,12 @@ html:has(:is(#work-dialog,#collection-preview)[open]){overflow:hidden}
   #enlarge-fit {width:52px; white-space:normal; padding:0; font-size:14px}
 }
 
-</style></head>
+#room-status{position:absolute;inset:45% 0 auto;text-align:center}#room-status button{display:inline-block;padding:12px;text-decoration:underline}</style></head>
 <body class="catalogue-mode">
 <main id="catalogue"><header class="masthead"><span class="wordmark">Iarca Gallery</span><a href="#work-grid">Collection <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a></header>
 <button id="enter-gallery"><img id="gallery-hero" alt="" fetchpriority="high"><span class="hero-cta">Enter the 3D gallery <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span></button>
 <section aria-labelledby="list-title"><div class="list-header"><h1 id="list-title">Collection</h1><span id="work-count"></span></div><div id="work-grid"></div></section></main>
-<section id="gallery" aria-label="Gallery rooms" inert>
-<div id="stage"><div id="wrap"><canvas id="scene" aria-label="3D gallery tour" aria-describedby="walk-cue open-cue" tabindex="0"></canvas><img id="ref" hidden alt="Original architectural reference" src="reference.png" data-sara="sara-reference.jpg"><div id="handle" hidden><span>Reference</span><b>↔</b><span>3D view</span></div><input id="range" type="range" min="0" max="100" value="50" hidden aria-label="Compare images"></div>
-<div class="visit-top"><button class="visit-button" id="browse-works"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Collection</button><div class="visit-tools">
-<button id="tour-exit" class="visit-button" hidden aria-label="Exit tour">Exit tour</button>
-<button id="room-help" class="visit-button guide-help" aria-label="Gallery help" aria-haspopup="dialog"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 0 1 19 0ZM9.25 9a2.8 2.8 0 1 1 4.15 2.44C12.5 12 12 12.48 12 13.5M12 16.7h.01"/></svg><span>Help</span></button>
-<details class="visit-menu" id="visit-menu"><summary aria-label="Gallery menu">Menu <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></summary><div class="menu-panel"><div id="places"></div><select id="work-selector" aria-label="Choose an artwork"><option value="">Choose an artwork…</option></select><div class="room-tools"><button id="lamp" aria-pressed="true">Spotlight on</button><button id="reset">Reset view</button><button id="compare" aria-pressed="false">Compare with reference</button></div><span id="label"></span><span id="work-caption" hidden></span></div></details></div></div>
-<div class="walk"><button aria-label="Move left" data-move="ArrowLeft">←</button><button aria-label="Move forward" data-move="ArrowUp">↑</button><button aria-label="Move back" data-move="ArrowDown">↓</button><button aria-label="Move right" data-move="ArrowRight">→</button></div><button id="full" title="Full screen" aria-label="Full screen">⛶</button><span id="loading" role="status"></span>
-<div id="gallery-progress" role="progressbar" aria-label="Loading artworks" aria-valuemin="0" aria-valuenow="0" hidden>
-  <div class="gallery-progress-label">Loading artworks<span class="gallery-progress-count" aria-hidden="true"><span data-loaded>0</span> / <span data-total></span></span></div>
-  <span class="gallery-progress-track" aria-hidden="true"><span class="gallery-progress-fill"></span></span>
-</div>
-<button id="tour-view" hidden aria-haspopup="dialog"><span id="stop-name"></span><span class="view-label">Details <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></button>
-<nav id="tour-nav" aria-label="Guided tour" hidden>
-  <aside id="welcome-tip" class="visit-tip" hidden aria-labelledby="welcome-heading">
-    <button class="dismiss-tip" aria-label="Dismiss introduction"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-    <h2 id="welcome-heading">Explore the gallery</h2>
-    <p>Follow the tour through <span id="visit-total">21</span> paintings in Chelsea and Sara Hildén, or walk at your own pace.</p>
-    <div class="visit-cue"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-12-4-4 4 4 4m8-8 4 4-4 4M12 4v16m-4-12 4-4 4 4M8 16l4 4 4-4"/></svg><span id="walk-cue"></span></div>
-    <div class="visit-cue"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5h18v15H3zM6 15l4-4 3 3 2-2 3 3M15.5 8.5h.1"/></svg><span id="open-cue"></span></div>
-  </aside>
-  <div id="stop-tip" class="visit-tip" hidden><span></span><button class="dismiss-tip" aria-label="Dismiss painting tip"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-  <div class="tour-actions">
-    <button id="tour-prev" class="visit-button" aria-label="Previous painting" hidden><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Previous</button>
-    <span id="tour-count" hidden></span>
-    <button id="tour-step" class="visit-button" hidden><span>Start the tour</span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
-  </div>
-</nav>
-<span id="tour-status" role="status"></span>
-<p id="sara-credit" hidden>Tampere competition rendering, 2020 · Architecture Office, William Guthrie and Francesco Paini.</p></div></section>
+<section id="gallery" aria-label="Gallery rooms" inert><div id="room-mount"></div><div id="room-status" role="status" hidden></div></section>
 <dialog id="work-dialog" aria-labelledby="card-title">
   <article class="card-body">
     <button id="card-close" class="page-back"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span>Collection</span></button>
@@ -398,10 +370,7 @@ html:has(:is(#work-dialog,#collection-preview)[open]){overflow:hidden}
     <button id="reset-view" title="Full view (Home)"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><rect x="4" y="5.5" width="16" height="13" rx="1"/></svg><span>Full view</span></button>
   </div>
 </dialog>
-<dialog id="visit-guide" aria-labelledby="guide-title">
-  <button class="dismiss-tip" aria-label="Close help" autofocus><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-  <h2 id="guide-title"></h2><dl></dl>
-</dialog>
+
 <dialog id="photograph" aria-label="Enlarged photograph">
   <button class="page-back" id="enlarge-back" autofocus><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg>Back</button>
   <div class="pan-photo" role="region" tabindex="0" aria-label="Drag or use the arrow keys to move across the painting">

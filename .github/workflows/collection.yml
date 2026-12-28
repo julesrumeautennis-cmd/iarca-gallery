@@ -45,7 +45,7 @@ jobs:
           echo "NODE_PATH=$RUNNER_TEMP/iarca-checks/node_modules" >> "$GITHUB_ENV"
           google-chrome --version
           npm install --prefix "$RUNNER_TEMP/iarca-checks" --ignore-scripts --no-package-lock --no-audit --no-fund playwright@1.65.2
-          for test in chelsea-sara/tests/*.cjs studio/*.cjs; do node --check "$test"; done
+          for test in chelsea-sara/tests/*.cjs studio/*.cjs studio/room/*.cjs; do node --check "$test"; done
       - name: Reject reused IDs and listings, renamed, rotated, reflected and recompressed duplicates
         run: node --test chelsea-sara/tests/new-distinct.cjs
       - name: Verify the previous 25 cards and their motion and height maps
@@ -54,6 +54,8 @@ jobs:
         run: node chelsea-sara/tests/new-collection.cjs --photos-only
       - name: Require complete artwork records, detail targets and motion atlases
         run: node chelsea-sara/tests/new-collection.cjs
+      - name: Check the two-room navigation, 21 stops, small screens and WebGL fallback
+        run: node chelsea-sara/tests/new-room.cjs
       - name: Identify the new paintings for deployment checks
         id: inventory
         run: |
@@ -98,6 +100,9 @@ jobs:
           echo "CAPTURE=$RUNNER_TEMP/iarca-review" >> "$GITHUB_ENV"
           echo "NODE_PATH=$RUNNER_TEMP/iarca-checks/node_modules" >> "$GITHUB_ENV"
           npm install --prefix "$RUNNER_TEMP/iarca-checks" --ignore-scripts --no-package-lock --no-audit --no-fund playwright@1.65.2
+      - name: Test the live room, model loading, free walk and return from close inspection
+        if: matrix.check == 'viewer' && matrix.painting == fromJSON(needs.collection.outputs.paintings)[0]
+        run: node chelsea-sara/tests/new-room.cjs "$GALLERY_URL"
       - name: Verify the three card layouts, 3D view and both native detail targets
         if: matrix.check == 'viewer'
         run: node chelsea-sara/tests/new-deployment.cjs "$GALLERY_URL"

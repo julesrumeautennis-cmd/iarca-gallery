@@ -1,14 +1,12 @@
 # Iarca Gallery
 
-[Visit the gallery](https://iarca.vercel.app/) or [go straight to Sara Hildén](https://iarca.vercel.app/#sara).
+[Enter the 3D gallery](https://iarca.vercel.app/#chelsea) or [start in Sara Hildén](https://iarca.vercel.app/#sara).
 
-The Collection contains 33 paintings. Choose a painting for a full-screen photograph, a confirmed canvas size in inches when available, and a link to the artist’s listing when identified. [Artwork sources](artwork-provenance.md) explains each match. Open [Ballerina](https://iarca.vercel.app/#artwork/DSC-7208/photo), [Extra Dimensions](https://iarca.vercel.app/#artwork/DSC-7216/photo), [Imaginative Sympathy](https://iarca.vercel.app/#artwork/DSC-7230/photo), [Giving Advice](https://iarca.vercel.app/#artwork/DSC-7233/photo) or [Turning Point](https://iarca.vercel.app/#artwork/DSC-7234/photo) directly.
+Select **Start the tour** to visit 21 paintings in the two rooms. Select **Next** or **Previous** to move between them. The information button shows the title, dimensions, medium and source when available. Choose **Exit tour** to walk freely, then **Resume tour** to return to the last stop.
 
-The latest additions are [Walking Through](https://iarca.vercel.app/#artwork/DSC-7244/3d), [Expands Horizons](https://iarca.vercel.app/#artwork/DSC-7245/3d), [Heritage 35600](https://iarca.vercel.app/#artwork/DSC-7247/3d), [World Of Dreams](https://iarca.vercel.app/#artwork/DSC-7248/3d) and [Kind Of Laughter](https://iarca.vercel.app/#artwork/DSC-7250/3d).
+Drag to look around. Click or tap the floor to walk, and select a painting to approach it. Scroll or pinch to zoom. Keyboard users can move with W, A, S and D and turn with the left and right arrows. **Help** explains the gestures and opens the list of rooms and paintings. **Hide HUD** leaves only the control to show the interface again.
 
-**View in 3D** opens the same viewer from a room or the Collection. **Details** moves toward a selected passage and turns the view to show raised paint. **Stop** interrupts the movement. **Next detail** visits the second passage. **Tilt** turns the painting to an oblique view and lets you drag to change the angle even while zoomed in. Press it again to return to a straight view. **Full view** fits the entire frame on screen. Visitors who prefer reduced motion go straight to each view.
-
-Choose **Start the tour** for eight paintings in Chelsea followed by thirteen in Sara Hildén. Use **Previous** and **Next** to travel in either direction. **Back** restores the current stop. **Exit tour** leaves you free to walk. **Help** explains the controls.
+The [room collection](https://iarca.vercel.app/#collection) contains all 60 paintings. Choose **See it on the wall** for a work with an installed frame. **Look closer** opens the native surface viewer. **Details** takes you to passages in the paint, **Tilt** changes the viewing angle and **Full view** restores the whole painting. **Real size** compares a documented canvas with a doorway and a person. **Ask** opens the sources and availability section. **Exit the view** returns to the same stop or collection sheet. The gallery title returns to the [main catalogue](https://iarca.vercel.app/).
 
 ## Architecture and surface
 
@@ -30,7 +28,7 @@ Run `python3 -m http.server 8000` in this directory and open [the local gallery]
 
 ## Browser checks
 
-The [December collection checks](tests/new-checks.md) cover preview composition, mobile navigation and both native detail regions on a staged deployment.
+Run `node tests/new-room.cjs` in a sparse checkout for navigation, WebGL fallback, touch-target and catalogue checks. Pass the deployment URL for a complete browser run with the actual room models and native painting viewer. The [December collection checks](tests/new-checks.md) cover preview composition, mobile navigation and both native detail regions on a staged deployment.
 
 Install Playwright and Chrome. From this directory run the following commands against a complete local installation or substitute the public URL.
 

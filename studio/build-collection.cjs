@@ -2,7 +2,7 @@
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
 const batch = require('./december-27.json');
 const {checkBatch} = require('./inventory.cjs');
-const previousSurfaces = [require('./december-17-surfaces.json'), require('./december-20-surfaces.json'), require('./fifteen-surfaces.json')];
+const previousSurfaces = [require('./december-17-surfaces.json'), require('./december-20-surfaces.json'), require('./fifteen-surfaces.json'), require('./december-27-surfaces.json')];
 const workspace = path.resolve(process.env.IARCA_WORKSPACE || path.join(__dirname, '../..'));
 const src = path.join(workspace, 'Iarca - Chelsea/Studio/src');
 const site = path.resolve(__dirname, '../chelsea-sara');
@@ -26,11 +26,12 @@ for (const snapshot of previousSurfaces) {
 }
 checkBatch(batch, works, verified, true);
 const args = process.argv.slice(2);
+const homeOnly = args.length === 1 && args[0] === '--home';
 const fromRelease = args[0] === '--archive';
 const packages = fromRelease || args[0] === '--packages';
 const release = packages || args[0] === '--surfaces';
-assert(!args.length || (release && args.length === (fromRelease ? 3 : packages ? 2 : 4)),
-  'Usage: node studio/build-collection.cjs [--archive OWNER/REPO TAG | --packages WEB_EXPORTS | --surfaces PUBLIC_DIRECTORY TARGETS_JSON MOTION_REGIONS_JSON]');
+assert(homeOnly || !args.length || (release && args.length === (fromRelease ? 3 : packages ? 2 : 4)),
+  'Usage: node studio/build-collection.cjs [--home | --archive OWNER/REPO TAG | --packages WEB_EXPORTS | --surfaces PUBLIC_DIRECTORY TARGETS_JSON MOTION_REGIONS_JSON]');
 const assets = fromRelease ? fs.mkdtempSync(path.join(require('node:os').tmpdir(),'iarca-review-')) : release && path.resolve(args[1]);
 const webRoot = id => packages ? path.join(assets,id) : assets;
 
@@ -164,6 +165,7 @@ function edit(source, before, after) {
 }
 // Keep the normal room and 3D code paths. Only works awaiting a dataset use the photograph action.
 function adapt(name) {
+  if (name === 'accueil.js') return read(path.join(__dirname, 'room/home.js'));
   let code = read(path.join(src, name));
   if (name === 'catalogue.js') {
     code = edit(code, 'if (warm) warmArtwork(entry,source);', 'setCard(entry); if (warm && !entry.photoOnly) warmArtwork(entry,source);');
@@ -175,15 +177,12 @@ function adapt(name) {
     code = edit(code, "size.textContent = entry.inches ? entry.inches.join(' × ') + ' in' : '';",
       "size.textContent = entry.inches ? entry.inches.join(' × ') + ' in' : entry.record?.canvas === null ? 'Dimensions unconfirmed' : '';");
     code = edit(code, "from:source},'');", "from:source},'',source==='catalogue'?'#artwork/'+w.id+'/photo':location.href);");
+    // The room now owns its navigation and does not use the former Studio menu.
+    code = edit(code, ", menu = el('visit-menu')", '').replaceAll('    menu.open = false;\n', '');
+    code = code.replace(/  el\('browse-works'\)[\s\S]*?(?=  return \{showGallery)/, '');
     return "import {setCard} from 'gallery-photograph';\n" + code;
   }
-  code = edit(code, "entry.hd ||=", "if (!entry.photoOnly) entry.hd ||=");
-  code = edit(code, 'if(record)history.pushState', 'if (entry.photoOnly) return openPhotograph(entry,record);\n  if(record)history.pushState');
-  code = edit(code, 'function route(){', "function route(){\n  if (history.state?.view !== 'zoom') closePhotograph();");
-  code = edit(code, '/3d$/);', '/(3d|photo|zoom)$/);');
-  code = edit(code, "inspect(i,'catalogue');", "if (direct[2] !== 'photo') inspect(i,'catalogue');");
-  code = edit(code, "index>=0 && state.view==='3d'", "index>=0 && (state.view==='3d'||state.view==='zoom')");
-  return "import {openPhotograph,closePhotograph} from 'gallery-photograph';\n" + code;
+  throw new Error('No adapter for ' + name);
 }
 
 const plugin = {name: 'collection', setup(build) {
@@ -191,6 +190,11 @@ const plugin = {name: 'collection', setup(build) {
   build.onLoad({filter: /\/(?:accueil|catalogue)\.js$/}, ({path: file}) => ({
     contents: adapt(path.basename(file)), loader:'js', resolveDir:src
   }));
+  build.onLoad({filter: /\/(?:collection|inspection)\.js$/}, ({path: file}) => {
+    if (path.dirname(file) === src) return {
+      contents: require('./room/inspector.cjs')(path.basename(file),read(file),edit), loader:'js',resolveDir:src
+    };
+  });
   const overrides = {'artwork-records.json':records, 'verified-works.json':verified, 'metadata.json':metadata, 'motion-regions.json':regions};
   build.onLoad({filter: /\.json$/}, ({path: file}) => {
     const value = overrides[path.basename(file)];
@@ -203,7 +207,33 @@ async function bundle(file) {
   return result.outputFiles[0].text;
 }
 
+function shell() {
+  const embedded = json(works).replaceAll('<','\\u003c');
+  const html = read(path.join(src,'shell.html'))
+    .replace(/<section id="gallery"[\s\S]*?(?=<dialog id="work-dialog")/,
+      '<section id="gallery" aria-label="Gallery rooms" inert><div id="room-mount"></div>' +
+      '<div id="room-status" role="status" hidden></div></section>\n')
+    .replace(/<dialog id="visit-guide"[\s\S]*?<\/dialog>/, '')
+    .replace('</style>', '#room-status{position:absolute;inset:45% 0 auto;text-align:center}#room-status button{display:inline-block;padding:12px;text-decoration:underline}</style>')
+    .replace('__VISIT_CSS__', () => read(path.join(src,'visit.css')))
+    .replace('__ART_CSS__', () => read(path.join(src,'artwork.css')) + '\n' + read(path.join(__dirname,'photograph.css')))
+    .replace('__REF__','reference.png').replace('__SARA_REF__','sara-reference.jpg')
+    .replace('id="card-photo"', 'id="card-photo" aria-describedby="artwork-description"')
+    .replace('<h2 id="card-title"></h2>', '<h2 id="card-title"></h2><span id="artwork-description" class="sr-only"></span>')
+    .replace('__MODELS__', () => read(path.join(__dirname,'photograph.html')) +
+      '<script type="application/json" id="catalogue-data">' + embedded + '</script>')
+    .replace('__SCRIPT__','<script src="accueil.js"></script>');
+  return html;
+}
+
 async function main() {
+  if (homeOnly) {
+    const home = await bundle('accueil.js');
+    output('collection.js', await bundle('collection.js'));
+    output('index.html', shell());
+    output('accueil.js', home);
+    return;
+  }
   for (const {id,title,canvas,provisional,description,url,inches,native,medium} of batch) {
     const prefix = 'catalogue/' + id + '/';
     for (const [name, edge] of [['photo.webp',1500],['miniature.webp',460]]) {
@@ -238,16 +268,7 @@ async function main() {
   }
   const home = await bundle('accueil.js');
   const collection = release && await bundle('collection.js');
-  const embedded = json(works).replaceAll('<','\\u003c');
-  const html = read(path.join(src,'shell.html'))
-    .replace('__VISIT_CSS__', () => read(path.join(src,'visit.css')))
-    .replace('__ART_CSS__', () => read(path.join(src,'artwork.css')) + '\n' + read(path.join(__dirname,'photograph.css')))
-    .replace('__REF__','reference.png').replace('__SARA_REF__','sara-reference.jpg')
-    .replace('id="card-photo"', 'id="card-photo" aria-describedby="artwork-description"')
-    .replace('<h2 id="card-title"></h2>', '<h2 id="card-title"></h2><span id="artwork-description" class="sr-only"></span>')
-    .replace('__MODELS__', () => read(path.join(__dirname,'photograph.html')) +
-      '<script type="application/json" id="catalogue-data">' + embedded + '</script>')
-    .replace('__SCRIPT__','<script src="accueil.js"></script>');
+  const html = shell();
   if (release) {
     for (const {id} of batch) for (const suffix of ['front','paint','height']) {
       const file = 'motion/' + id + '-' + suffix + '.webp';
