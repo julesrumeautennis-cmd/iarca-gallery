@@ -30,9 +30,9 @@ test('a reflected copy is still the same artwork', () => {
   assert.throws(() => assertDistinct([original,flipped]), /may duplicate/);
 });
 
-const {baseline,previousIds,checkBatch} = require('../../studio/inventory.cjs');
+const {baseline,previousIds,checkBatch,batchSize} = require('../../studio/inventory.cjs');
 const verified = require('../verified-works.json');
-const fixture = Array.from({length:15}, (_,i) => ({
+const fixture = Array.from({length:batchSize}, (_,i) => ({
   id:'DSC-'+(9000+i), title:'Test '+i, description:'Test card '+i,
   url:'https://www.iarcagallery.com/product-page/test-'+i,
   inches:[40,50], native:[3200,4000], canvas:[1.016,1.27], provisional:true
@@ -40,11 +40,11 @@ const fixture = Array.from({length:15}, (_,i) => ({
 const registered = baseline.map(id => ({id}));
 const complete = [...registered,...fixture];
 
-test('the builder accepts exactly fifteen additions to the intact baseline', () => {
+test('the builder accepts the exact number of approved additions to the intact baseline', () => {
   assert.deepEqual(checkBatch(fixture,registered,verified,true), fixture.map(w => w.id));
   assert.deepEqual(checkBatch(fixture,complete,verified), fixture.map(w => w.id));
   assert.throws(() => checkBatch(fixture,registered,verified), /catalogue order/);
-  assert.throws(() => checkBatch(fixture.slice(1),complete,verified), /exactly fifteen/);
+  assert.throws(() => checkBatch(fixture.slice(1),complete,verified), /exactly /);
   assert.throws(() => checkBatch(fixture,complete.slice(1),verified), /catalogue order/);
 });
 test('a previous studio ID, duplicate ID or reused artist link fails before registration', () => {
@@ -59,11 +59,25 @@ test('a previous studio ID, duplicate ID or reused artist link fails before regi
   assert.throws(() => checkBatch(changed({native:[4000,3200]}),registered,verified,true),
     /disagree with the photograph/);
 });
+test('alternate photographs of the approved bouquet cannot be registered as new works', () => {
+  for (const id of ['DSC-7311','IMG-0130']) {
+    assert.throws(() => checkBatch([{...fixture[0],id},...fixture.slice(1)],registered,verified,true),
+      /alternate photograph of Pot-Study-Lines/);
+  }
+});
+test('a known work from the previous fifteen cannot reappear with a new link', () => {
+  const prior = require('../../studio/fifteen.json');
+  for (const w of prior) {
+    assert.throws(() => checkBatch([{...fixture[0],id:w.id},...fixture.slice(1)],registered,verified,true),
+      /Duplicate artwork/);
+  }
+});
 test('earlier native surfaces retain the same two inspection regions', () => {
   const first = require('../../studio/december-17-surfaces.json');
   const second = require('../../studio/december-20-surfaces.json');
-  const metadata = {...first.metadata, ...second.metadata};
-  const regions = {...first.regions, ...second.regions};
+  const third = require('../../studio/fifteen-surfaces.json');
+  const metadata = {...first.metadata, ...second.metadata, ...third.metadata};
+  const regions = {...first.regions, ...second.regions, ...third.regions};
   assert.deepEqual(Object.keys(metadata),previousIds);
   assert.deepEqual(Object.keys(regions),previousIds);
   for (const id of previousIds) {

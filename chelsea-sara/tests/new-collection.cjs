@@ -10,14 +10,14 @@ const root = path.resolve(__dirname, '..');
 const works = require('../catalogue.json');
 const records = require('../artwork-records.json');
 const verified = require('../verified-works.json');
-const {checkBatch, previousIds, baseline} = require('../../studio/inventory.cjs');
+const {checkBatch, previousIds, baseline, unlisted} = require('../../studio/inventory.cjs');
 
 function checkInventory(ids, photosOnly = false) {
   const byId = new Map(works.map(w => [w.id, w]));
   assert.equal(byId.size, works.length, 'Duplicate catalogue identifier');
   for (const id of baseline) assert(byId.has(id), 'Missing artwork ' + id);
   if (!ids) {
-    const batch = require('../../studio/fifteen.json');
+    const batch = require('../../studio/december-27.json');
     ids = checkBatch(batch, works, verified);
     for (const {id,title,description,inches,url,canvas} of batch) {
       const entry = byId.get(id);
@@ -39,7 +39,7 @@ function checkInventory(ids, photosOnly = false) {
   }
   for (const id of ids) {
     const listing = verified[id]?.listing;
-    if (listing === null && id === 'DSC-7274') {
+    if (listing === null && unlisted.has(id)) {
       assert.equal(records[id].title, id);
       assert.equal(verified[id].inches, null);
       continue;
@@ -221,7 +221,7 @@ async function checkCards(browser, url, selected) {
           'Dimensions unconfirmed' : work.inches.join(' × ') + ' in');
         if (work.listing) assert.equal(await page.getAttribute('#card-source', 'href'), work.listing);
         else {
-          assert.equal(work.id, 'DSC-7274');
+          assert(unlisted.has(work.id), work.id + ' missing artist link');
           assert.equal(await page.isVisible('#card-source'), false);
           assert.equal(await page.getAttribute('#card-source', 'href'), null);
         }

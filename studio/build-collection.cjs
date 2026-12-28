@@ -1,8 +1,8 @@
 // Build the portable collection from the original Studio sources without changing those sources.
 const fs = require('node:fs'), path = require('node:path'), assert = require('node:assert/strict');
-const batch = require('./fifteen.json');
+const batch = require('./december-27.json');
 const {checkBatch} = require('./inventory.cjs');
-const previousSurfaces = [require('./december-17-surfaces.json'), require('./december-20-surfaces.json')];
+const previousSurfaces = [require('./december-17-surfaces.json'), require('./december-20-surfaces.json'), require('./fifteen-surfaces.json')];
 const workspace = path.resolve(process.env.IARCA_WORKSPACE || path.join(__dirname, '../..'));
 const src = path.join(workspace, 'Iarca - Chelsea/Studio/src');
 const site = path.resolve(__dirname, '../chelsea-sara');
@@ -19,7 +19,7 @@ const works = data(path.join(site, 'catalogue.json'));
 const verified = data(path.join(site, 'verified-works.json'));
 const metadata = data(path.join(src, 'zoom/metadata.json'));
 const regions = data(path.join(src, 'zoom/motion-regions.json'));
-// The original Studio installation predates the two five-work additions.
+// The original Studio installation predates the previous December additions.
 for (const snapshot of previousSurfaces) {
   Object.assign(metadata, snapshot.metadata);
   Object.assign(regions, snapshot.regions);
@@ -35,19 +35,33 @@ const assets = fromRelease ? fs.mkdtempSync(path.join(require('node:os').tmpdir(
 const webRoot = id => packages ? path.join(assets,id) : assets;
 
 // Read only the portable web package, one work at a time. Keep the large viewer and Studio files remote.
-function fetchWebPackage(id) {
+let releaseInventory;
+async function fetchWebPackage(id) {
   const {execFileSync} = require('node:child_process');
+  const {setTimeout: delay} = require('node:timers/promises');
   const [, repo, tag] = args;
   assert(/^[\w.%-]+\/[\w.-]+$/.test(repo) && /^[\w.][\w.-]*$/.test(tag) && /^DSC-\d+$/.test(id));
-  const gh = (...cmd) => execFileSync('gh',cmd,{encoding:'utf8'});
-  const remote = JSON.parse(gh('release','view',tag,'-R',repo,'--json','assets')).assets;
+  // The download directory is private to this build. Retry interrupted reads of this file only.
+  async function readRelease(command, file) {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return execFileSync('gh', command, {encoding:'utf8',timeout:300000,maxBuffer:4*1024*1024});
+      } catch (error) {
+        if (file) fs.rmSync(file,{force:true});
+        if (attempt === 4 || error.code === 'ENOENT') throw error;
+        await delay(2500 * 2 ** attempt);
+      }
+    }
+  }
+  releaseInventory ??= JSON.parse(await readRelease(['release','view',tag,'-R',repo,'--json','assets'])).assets;
+  const remote = releaseInventory;
   const dir=webRoot(id), filename=id+'-web.zip';
   fs.mkdirSync(dir);
-  function download(name, maxBytes) {
+  async function download(name, maxBytes) {
     const entry=remote.find(a=>a.name===name);
     assert(entry && entry.state.toLowerCase()==='uploaded' && entry.size>0 && entry.size<maxBytes && /^sha256:[a-f0-9]{64}$/.test(entry.digest));
     const file=path.join(dir, name);
-    gh('release','download',tag,'-R',repo,'--pattern',name,'-D',dir);
+    await readRelease(['release','download',tag,'-R',repo,'--pattern',name,'-D',dir],file);
     assert.equal(fs.statSync(file).size,entry.size);
     const hash=require('node:crypto').createHash('sha256'), chunk=Buffer.alloc(1024*1024);
     const fd=fs.openSync(file,'r');
@@ -59,8 +73,8 @@ function fetchWebPackage(id) {
     assert.equal('sha256:'+sha,entry.digest);
     return {file,sha};
   }
-  const sums=download(id+'-full-SHA256SUMS',65536);
-  const zip=download(filename,256*1024*1024);
+  const sums=await download(id+'-full-SHA256SUMS',65536);
+  const zip=await download(filename,256*1024*1024);
   assert(read(sums.file).split('\n').includes(zip.sha+'  '+filename));
   for (const file of ['ARCHIVE-SHA256SUMS', ...packageNames(id)]) {
     const destination=path.join(dir,file);
@@ -198,7 +212,7 @@ async function main() {
       assert(Math.abs(width / height * native[1] / native[0] - 1) < .003, id + ' aspect ratio changed');
     }
     assert(typeof medium==='string' && medium.trim(), id+' missing medium');
-    records[id] = {added:'2026-12-20',title,url,medium,
+    records[id] = {added:'2026-12-27',title,url,medium,
       canvas:inches === null ? null : inches.map(n => Number((n*.0254).toFixed(5)))};
     verified[id] = {listing:url,inches};
     const entry = {id,title,canvas,frame:framedSize(canvas),room:null,provisional,photo:prefix+'photo.webp',
@@ -209,7 +223,7 @@ async function main() {
       assert(release || works[index].photoOnly, 'Refusing to replace an installed surface with a photograph.');
       works[index] = entry;
     }
-    if (fromRelease) fetchWebPackage(id);
+    if (fromRelease) await fetchWebPackage(id);
     if (release) await registerSurface(entry);
     if (fromRelease) {
       fs.unlinkSync(path.join(webRoot(id),'zoom',id+'.bin'));

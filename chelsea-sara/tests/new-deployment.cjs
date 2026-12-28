@@ -241,9 +241,11 @@ async function run(url, selected) {
 
 module.exports = {galleryURL, checkViewer, checkNativeSurface, waitForNativeTiles};
 if (require.main === module) {
-  const works = checkInventory(process.argv.includes('--previous') ? require('../../studio/inventory.cjs').previousIds : undefined);
+  const {previousIds, batchSize} = require('../../studio/inventory.cjs');
+  const previous = process.argv.includes('--previous');
+  const works = checkInventory(previous ? previousIds : undefined);
   const id = process.env.IARCA_CHECK_PAINTING;
   const selected = id ? works.filter(work => work.id === id) : works;
-  assert.equal(selected.length, id ? 1 : (process.argv.includes('--previous') ? 10 : 15), 'Unexpected painting for deployment check');
+  assert.equal(selected.length, id ? 1 : (previous ? previousIds.length : batchSize), 'Unexpected painting for deployment check');
   run(galleryURL(process.argv[2]), selected).catch(error => { console.error(error); process.exitCode = 1; });
 }
