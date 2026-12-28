@@ -81,6 +81,11 @@ const plugin = {name:'painting-room',setup(build) {
   build.onLoad({filter:/\/tour\/TourView\.tsx$/}, a => ({
     contents:edit(read(a.path), 'toRoom: (id) => api.current?.toRoom(id)', 'toRoom: (id,o) => api.current?.toRoom(id,o)'), loader:'tsx'
   }));
+  // The next input may arrive before the first redraw after an instant jump.
+  // Keep the ray for floor taps and painting selection aligned with the new pose.
+  build.onLoad({filter:/\/tour\/tour-scene\.ts$/}, a => ({
+    contents:edit(read(a.path), 'current = target;', 'current = target; apply(); camera.updateMatrixWorld();'), loader:'ts'
+  }));
   // The single-room camera helper needs the platform schema. This two-room tour uses suite.ts.
   build.onLoad({filter:/\/gallery\/camera\.ts$/}, a => ({
     contents:edit(edit(read(a.path), /^import \{ wallPoint,.*;$/m, ''), /export function standPoint\([\s\S]*?\n\}/, ''), loader:'ts'

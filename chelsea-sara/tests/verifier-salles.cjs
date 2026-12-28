@@ -50,6 +50,8 @@ async function places({open,url,live,capture,catalogue}) {
     await page.waitForURL('**/#stop-1');
     await page.click('.gt-actions [aria-label="Entrance"]');
     await page.waitForURL('**/#chelsea');
+    await canvas.hover({position:{x:570,y:680}});
+    await page.waitForFunction(()=>document.querySelector('.afx-tour-canvas').style.cursor==='crosshair');
     await page.mouse.click(570,680);
     await page.waitForURL('**/#walk');
     await page.mouse.wheel(0,-120);
