@@ -156,3 +156,34 @@ test('even an active renderer cannot exceed the absolute time limit', async () =
   },'pair',{idle:500,limit:20}),/exceeded the detail time limit.*after 1 new/);
   assert.equal(page.listenerCount('response'),0);
 });
+
+test('software Chrome resolves fine white threads and rejects a rotated preview at the same size', async () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const {chromium} = require('playwright');
+  const {sampleImages, checkPreview} = require('./new-collection.cjs');
+  const id = 'DSC-7381';
+  const sources = ['catalogue/' + id + '/photo.webp', 'catalogue/' + id + '/miniature.webp',
+    'motion/' + id + '-front.webp'].map(file =>
+    'data:image/webp;base64,' + fs.readFileSync(path.resolve(__dirname, '..', file)).toString('base64'));
+  const browser = await chromium.launch({channel: 'chrome', args: ['--disable-gpu']});
+  try {
+    const page = await browser.newPage();
+    const rotated = await page.evaluate(async src => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth;
+      c.height = img.naturalHeight;
+      const ctx = c.getContext('2d');
+      ctx.setTransform(-1, 0, 0, -1, c.width, c.height);
+      ctx.drawImage(img, 0, 0);
+      return c.toDataURL();
+    }, sources[1]);
+    const [full, thumb, front, wrong] = await page.evaluate(sampleImages, [...sources, rotated]);
+    assert(checkPreview(id, full, thumb) < 4);
+    assert(checkPreview(id, full, front) < 4);
+    assert.throws(() => checkPreview(id, full, wrong), /mismatched preview or rotation/);
+    assert.throws(() => assertDistinct([{id, pixels: full.rgb}, {id:'copy', pixels: wrong.rgb}]), /may duplicate/);
+  } finally { await browser.close(); }
+});

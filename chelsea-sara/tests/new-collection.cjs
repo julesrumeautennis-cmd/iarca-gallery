@@ -73,32 +73,58 @@ function checkInventory(ids, photosOnly = false) {
   });
 }
 
-// Decode the actual files in Chrome. Sample all three versions in the same colour space.
+// Runs inside Chrome. One-step canvas resizing can sample very different thin
+// lines on GPU and software backends. Average every decoded pixel in a fixed
+// grid instead. Rounded boundaries partition the full extent without gaps.
+async function sampleImages(sources) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d', {willReadFrequently: true});
+  const result = [];
+  for (const src of sources) {
+    const image = new Image();
+    image.src = src;
+    await image.decode().catch(() => { throw new Error('Could not decode ' + src.slice(0, 100)); });
+    const width = canvas.width = image.naturalWidth;
+    const height = canvas.height = image.naturalHeight;
+    if (width < 32 || height < 32) throw new Error('Image smaller than comparison grid');
+    ctx.drawImage(image, 0, 0);
+    const pixels = ctx.getImageData(0, 0, width, height).data;
+    const rgb = [];
+    for (let row = 0; row < 32; row++) {
+      const top = Math.round(row * height / 32), bottom = Math.round((row + 1) * height / 32);
+      for (let col = 0; col < 32; col++) {
+        const left = Math.round(col * width / 32), right = Math.round((col + 1) * width / 32);
+        const count = (right - left) * (bottom - top);
+        let r = 0, g = 0, b = 0;
+        for (let y = top; y < bottom; y++) {
+          let i = (y * width + left) * 4;
+          for (let x = left; x < right; x++, i += 4) {
+            r += pixels[i]; g += pixels[i+1]; b += pixels[i+2];
+          }
+        }
+        rgb.push(r / count, g / count, b / count);
+      }
+    }
+    result.push({width, height, rgb});
+  }
+  return result;
+}
+
+function checkPreview(id, full, img) {
+  assert(Math.abs(img.width * full.height / (img.height * full.width) - 1) < .008, id + ' aspect ratio');
+  const error = meanError(full.rgb, img.rgb);
+  assert(error < 12, id + ' mismatched preview or rotation, mean RGB error ' + error.toFixed(2));
+  return error;
+}
+
 async function inspectImages(page, work) {
   const {id, photo, thumbnail} = work;
   const urls = [photo, thumbnail];
   if (!work.photosOnly) urls.push(...['front', 'paint', 'height'].map(k => 'motion/' + id + '-' + k + '.webp'));
-  const [full, thumb, front, paint, height] = await page.evaluate(async sources => {
-    return Promise.all(sources.map(async src => {
-      const image = new Image();
-      image.src = src;
-      await image.decode().catch(() => { throw new Error('Could not decode ' + src); });
-      const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 32;
-      const ctx = canvas.getContext('2d');
-      ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(image, 0, 0, 32, 32);
-      const rgb = Array.from(ctx.getImageData(0, 0, 32, 32).data).filter((_, i) => i % 4 !== 3);
-      return {width: image.naturalWidth, height: image.naturalHeight, rgb};
-    }));
-  }, urls);
+  const [full, thumb, front, paint, height] = await page.evaluate(sampleImages, urls);
   assert.equal(Math.max(full.width, full.height), 1500, id + ' photo long edge');
   assert.equal(Math.max(thumb.width, thumb.height), 460, id + ' miniature long edge');
-  for (const img of [thumb, front].filter(Boolean)) {
-    assert(Math.abs(img.width * full.height / (img.height * full.width) - 1) < .008, id + ' aspect ratio');
-    const error = meanError(full.rgb, img.rgb);
-    assert(error < 12, id + ' mismatched preview or rotation, mean RGB error ' + error.toFixed(2));
-  }
+  for (const img of [thumb, front].filter(Boolean)) checkPreview(id, full, img);
   for (const atlas of [paint, height].filter(Boolean)) {
     assert.deepEqual([atlas.width, atlas.height], [2688, 2048], id + ' transition atlas');
     assert(Math.max(...atlas.rgb) > Math.min(...atlas.rgb), id + ' empty transition atlas');
@@ -113,22 +139,8 @@ function meanError(a, b) {
 // A reused photograph can be renamed, resized, rotated or re-encoded.
 // Compare every pair, including the older catalogue, in the same colour space.
 async function checkDistinctPaintings(page) {
-  const images = await page.evaluate(async entries => {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 32;
-    const ctx = canvas.getContext('2d', {willReadFrequently: true});
-    ctx.imageSmoothingQuality = 'high';
-    const result = [];
-    for (const {id, thumbnail} of entries) {
-      const image = new Image();
-      image.src = thumbnail;
-      await image.decode();
-      ctx.drawImage(image, 0, 0, 32, 32);
-      result.push({id, pixels:Array.from(ctx.getImageData(0, 0, 32, 32).data).filter((_, i) => i%4 !== 3)});
-    }
-    return result;
-  }, works.map(({id,thumbnail}) => ({id,thumbnail})));
-  return assertDistinct(images);
+  const images = await page.evaluate(sampleImages, works.map(w => w.thumbnail));
+  return assertDistinct(images.map(({rgb}, i) => ({id: works[i].id, pixels: rgb})));
 }
 
 function assertDistinct(images) {
@@ -291,7 +303,7 @@ async function localCheck(selected) {
   }
 }
 
-module.exports = {checkInventory, checkCards, capture, localCheck, assertDistinct};
+module.exports = {checkInventory, checkCards, capture, localCheck, assertDistinct, sampleImages, checkPreview};
 if (require.main === module) {
   const photosOnly = process.argv.includes('--photos-only');
   if (photosOnly) console.log('Preview check only. Deployment checks remain required.');

@@ -8,6 +8,8 @@ Run these commands from the repository root with Chrome and Playwright 1.65.2 av
 
 4. Run `node chelsea-sara/tests/verifier-eclairage.cjs "$GALLERY_URL" --batch` to check each new standalone viewer. It verifies adjacent tile textures, both shadow states, the visible paint under opposite lamps and the actual lamp angles. Set `CAPTURE` to retain the paired lighting images.
 
+Chrome decodes the original photograph, miniature and motion preview at their native sizes. Each comparison uses the mean colour in 32 × 32 cells. This gives fine strands the same weight under software and GPU rendering. The preview threshold remains a mean RGB difference below 12. The software Chrome regression for *Outside World* also requires a difference below 4 for each correct preview and rejects a half-turn at the same dimensions.
+
 The duplicate guard compares all 1,770 pairs of thumbnails in four orientations and their reflections. It also checks for repeated identifiers, reused image paths and artist links with altered tracking parameters. Run `node --test chelsea-sara/tests/new-distinct.cjs` to test these checks and the inspection coordinates for the earlier 25 works.
 
 Use `--previous` with the card, deployment or lighting commands to retest the 25 previous additions. The workflow checks their cards, motion atlases and height maps on every push.
