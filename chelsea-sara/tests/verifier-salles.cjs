@@ -1,3 +1,4 @@
+const {centeredHeader,primary3D} = require('./room-controls.cjs');
 const assert = require('node:assert/strict');
 
 async function places({open,url,live,capture,catalogue}) {
@@ -20,6 +21,7 @@ async function places({open,url,live,capture,catalogue}) {
   await page.goto(url+'#sara',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('.gt-exit');
   await ready('Sara Hildén');
+  await centeredHeader(page);
   assert.equal(new URL(page.url()).hash,'#sara');
   await capture(page,'tour-sara');
   await navigation();
@@ -46,6 +48,8 @@ async function places({open,url,live,capture,catalogue}) {
     assert.match(await page.innerText('.gt-start'),/resume tour/i);
     await page.mouse.click(680,420);
     await page.waitForSelector('.gt-walk');
+    await centeredHeader(page);
+    await primary3D(page,'.gt-walk');
     await page.getByRole('button',{name:/tour from here/i}).click();
     await page.waitForURL('**/#stop-1');
     await page.click('.gt-actions [aria-label="Entrance"]');
@@ -76,6 +80,7 @@ async function places({open,url,live,capture,catalogue}) {
   await page.locator('.gt-tile').last().click();
   await page.waitForURL('**/#work-'+catalogue.at(-1).id);
   assert.equal(await page.locator('.gt-sheet [data-inspect]').getAttribute('data-inspect'),catalogue.at(-1).id);
+  await primary3D(page,'.gt-sheet');
   assert(!/see it on the wall/i.test(await page.innerText('.gt-sheet')));
   await page.keyboard.press('Escape');
   await page.waitForURL('**/#collection');

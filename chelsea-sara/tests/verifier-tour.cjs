@@ -1,3 +1,4 @@
+const {centeredHeader,primary3D} = require('./room-controls.cjs');
 const assert = require('node:assert/strict');
 const verified = require('../verified-works.json');
 const records = require('../artwork-records.json');
@@ -6,10 +7,14 @@ async function guidedTour({open,url,live,capture,catalogue}) {
   await page.goto(url+'#chelsea',{waitUntil:'domcontentloaded'});
   await page.waitForSelector('.gt-start');
   assert.equal(await page.getAttribute('[data-tour-view]','data-tour-view'),live?'ready':'no-webgl');
+  await centeredHeader(page);
   const seen = new Set(), installed = catalogue.filter(w => w.room);
   const title = w => verified[w.id]?.title || records[w.id]?.title || w.title;
   const byId = new Map(installed.map(w => [w.id,w]));
   await page.click('.gt-start');
+  await page.mouse.move(1,1);
+  await centeredHeader(page);
+  await primary3D(page,'.gt-stop');
   await page.click('[aria-label="About this painting"]');
   assert.match(await page.innerText('#gt-about'),/64 by 100 in/);
   assert.equal(await page.getAttribute('#gt-about a','href'),verified['Night-In-Haven'].listing);

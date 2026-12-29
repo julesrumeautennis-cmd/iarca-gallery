@@ -6,7 +6,7 @@ Select **Start the tour** to visit 21 paintings in the two rooms. Select **Next*
 
 Drag to look around. Click or tap the floor to walk, and select a painting to approach it. Scroll or pinch to zoom. Keyboard users can move with W, A, S and D and turn with the left and right arrows. **Help** explains the gestures and opens the list of rooms and paintings. **Hide HUD** leaves only the control to show the interface again.
 
-The [room collection](https://iarca.vercel.app/#collection) contains all 60 paintings. Choose **See it on the wall** for a work with an installed frame. **Look closer** opens the native surface viewer. **Details** takes you to passages in the paint, **Tilt** changes the viewing angle and **Full view** restores the whole painting. **Real size** compares a documented canvas with a doorway and a person. **Ask** opens the sources and availability section. **Exit the view** returns to the same stop or collection sheet. The gallery title returns to the [main catalogue](https://iarca.vercel.app/).
+The [room collection](https://iarca.vercel.app/#collection) contains all 60 paintings. Choose **See it on the wall** for a work with an installed frame. **3D** opens the native surface viewer. Choose **Painting details** in its tool menu to read about the work. **Details** takes you to passages in the paint, **Tilt** changes the viewing angle and **Full view** restores the whole painting. **Real size** compares a documented canvas with a doorway and a person. **Ask** opens the sources and availability section. **Exit the view** returns to the same stop or collection sheet. The gallery title returns to the [main catalogue](https://iarca.vercel.app/).
 
 ## Architecture and surface
 

@@ -42,12 +42,12 @@ export function Inspection({work,entry,controls,previous,next}) {
       {previous && <button aria-label="Previous piece" onClick={previous}><Icon name="previous" /></button>}
       {next && <button aria-label="Next piece" onClick={next}><Icon name="next" /></button>}
     </div>
-    <IarcaPaintingDetails {...work} dialogRef={facts} />
     <div className="ia-actions" role="group" aria-label="Painting controls">
       <button className="ia-action" aria-pressed={pose==='full'} onClick={()=>action('reset').click()}><Icon name="full" />Full view</button>
       {entry.detail && <button className="ia-action" aria-pressed={pose==='detail'} onClick={()=>action('detail').click()}><Icon name="details" />{pose==='detail' ? 'Stop' : 'Details'}</button>}
       <button className="ia-action" aria-pressed={pose==='tilt'} onClick={()=>action('tilt').click()}><Icon name="tilt" />Tilt</button>
       {entry.inches && <button className="ia-action" aria-haspopup="dialog" onClick={()=>scale.current.showModal()}><Icon name="scale" />Real size</button>}
+      <IarcaPaintingDetails {...work} dialogRef={facts} />
       <button className="ia-action" aria-haspopup="dialog" onClick={ask}><Icon name="ask" />Ask</button>
     </div>
     {entry.inches && <dialog ref={scale} className="ia-scale" aria-label="Real size">

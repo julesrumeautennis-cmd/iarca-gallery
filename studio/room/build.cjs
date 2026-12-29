@@ -38,6 +38,11 @@ function adapt(file) {
     code = edit(code, /className=\{.axd axp gt .*?\} /, 'className="axd axp gt" ');
     code = edit(code, /<a href=\{landing[\s\S]*?<\/h1>/,
       '<h1 className="gt-name"><a href="./" className="gt-home" aria-label="Iarca Gallery home">Iarca Gallery</a></h1>');
+    // Make inspection the primary action in both guided and free exploration.
+    code = edit(code, /<TourIcon name="zoom" \/>Look closer/g, '3D');
+    code = edit(code, '<a className={buttonClass("secondary", "m")}', '<a className={buttonClass("accent", "m")}');
+    code = edit(code, 'buttonClass("accent", "m")} onClick={() => next(place.index)}',
+      'buttonClass("secondary", "m")} onClick={() => next(place.index)}');
     // A named room link has an exact arrival position, even on the first frame.
     code = edit(code, 'else if (p.view === "walk" && from.view === "stop")',
       'else if (p.view === "walk" && p.room) v.toRoom(p.room, {instant});\n      else if (p.view === "walk" && from.view === "stop")');
@@ -46,7 +51,15 @@ function adapt(file) {
     code = edit(code, 'else { go({ view: "walk" }); view.current?.toRoom(p.room); }',
       'else go({view:"walk", room:p.room});');
   }
-  if (file === 'TourMenu.tsx') code = edit(code, 'id="gt-help"', 'id="gt-menu-help"');
+  if (file === 'TourMenu.tsx') {
+    code = edit(code, 'id="gt-help"', 'id="gt-menu-help"');
+    code = edit(code, 'Look closer opens it on its own', 'Select 3D to open the painting on its own');
+  }
+  if (file === 'CollectionGrid.tsx') {
+    code = edit(code, 'Look closer', '3D');
+    code = edit(code, 'buttonClass(open.stop !== null ? "secondary" : "accent", "m")', 'buttonClass("accent", "m")');
+    code = edit(code, 'buttonClass("accent", "m")} onClick={() => onStop', 'buttonClass("secondary", "m")} onClick={() => onStop');
+  }
   return edit(code, /href=\{.\/showcase\/\$\{(\w+)\.showcaseId\}.*?\x60\}/g,
     'data-inspect={$1.id} href={"#artwork/"+$1.id+"/3d"}');
 }
@@ -115,7 +128,7 @@ async function build() {
     legalComments:'inline',banner:{js:'/*! '+read(local('Inter-OFL.txt'))+' */'}
   });
   const result = output.outputFiles[0].text;
-  assert(!/artefax|\/showcase\/|\/account\b|\/exhibits\b|\/Users\//i.test(result), 'A host-specific reference survived the standalone build.');
+  assert(!/look closer|artefax|\/showcase\/|\/account\b|\/exhibits\b|\/Users\//i.test(result), 'A host-specific reference survived the standalone build.');
   fs.writeFileSync(local('../../chelsea-sara/visite.js'), result);
   console.log(works.length, 'paintings,', tour.length, 'guided stops,', result.length, 'bytes');
 }

@@ -1,3 +1,4 @@
+const {centeredHeader,primary3D,inspectionControls} = require('./room-controls.cjs');
 const assert = require('node:assert/strict');
 const catalogue = require('../catalogue.json');
 const verified = require('../verified-works.json');
@@ -35,7 +36,7 @@ async function phoneGuide({open,url,live,capture}) {
     console.log(works.length, 'labels and images verified,', sources, 'artist links and', sizes, 'documented sizes.');
     await page.tap('#enter-gallery');
     await page.waitForSelector('.gt-start');
-    assert.equal(await page.locator('.gt-home').innerText(),'Iarca Gallery');
+    await centeredHeader(page);
     assert(!/artefax/i.test(await page.locator('#room-mount').innerHTML()));
     await page.tap('.gt-help-trigger');
     await page.waitForSelector('.gt-help[aria-hidden=false]');
@@ -47,9 +48,10 @@ async function phoneGuide({open,url,live,capture}) {
     await page.keyboard.press('Escape');
     await page.tap('.gt-start');
     await page.waitForSelector('.gt-stop');
-    for (const [width,height] of [[320,568],[360,780],[844,390],[390,844]]) {
+    for (const [width,height] of [[320,568],[330,700],[360,780],[388,844],[401,870],[741,440],[844,390],[390,844]]) {
       await page.setViewportSize({width,height});
-      await page.evaluate(()=>document.fonts.ready);
+      await centeredHeader(page);
+      await primary3D(page,'.gt-stop');
       const issues = await page.evaluate(() => {
         const controls = [...document.querySelectorAll('.gt-top button, .gt-top a, .gt-stop button, .gt-stop a')]
           .filter(e=>e.getClientRects().length && getComputedStyle(e).visibility==='visible' && !e.closest('[inert]'));
@@ -70,22 +72,25 @@ async function phoneGuide({open,url,live,capture}) {
     await page.waitForSelector('.gt-grid');
     await page.locator('.gt-tile').first().tap();
     await page.waitForSelector('.gt-sheet');
+    await primary3D(page,'.gt-sheet');
     await page.tap('.gt-sheet summary');
     assert.match(await page.innerText('.gt-sheet'),/Acrylic graffiti/);
     await page.tap('.gt-sheet summary');
     await page.getByRole('button',{name:/see it on the wall/i}).tap();
     await page.waitForURL('**/#stop-1');
+    await page.tap('.gt-stop [data-inspect]');
+    const rail = page.locator('.ia-actions');
+    const details = rail.locator(':scope > .iarca-painting__details');
+    await details.waitFor({state:'attached'});
+    assert.equal(await page.locator('.iarca-painting__details').count(),1);
     if (live) {
-      await page.tap('.gt-stop [data-inspect]');
-      await page.waitForSelector('.ia-action');
-      const rail = page.locator('.ia-actions');
-      const details = page.locator('.iarca-painting__details');
-      const button = await details.boundingBox(), tools = await rail.boundingBox();
-      assert(button.y + button.height < tools.y,'Phone rail overlaps Painting details');
+      await inspectionControls(page);
       await capture(page,'inspection-phone');
       await details.tap();
       await page.waitForSelector('.iarca-painting__panel[open]');
+      assert.equal(await page.innerText('.iarca-painting__panel[open] h2'),'Night In Heaven');
       await page.tap('.iarca-painting__hide');
+      assert(await details.evaluate(el=>el === document.activeElement));
       await rail.getByText('Real size',{exact:true}).tap();
       await page.waitForSelector('.ia-scale[open] svg');
       assert.match(await page.innerText('.ia-scale'),/162.6 by 254 cm/);
@@ -118,6 +123,9 @@ async function phoneGuide({open,url,live,capture}) {
       await page.keyboard.press('Escape');
       await page.keyboard.press('Escape');
       await page.waitForURL('**/#stop-1');
+    } else {
+      await page.tap('.preview-back');
+      await page.waitForSelector('#collection-preview',{state:'hidden'});
     }
     await page.tap('.gt-home');
     await page.waitForSelector('#enter-gallery');
